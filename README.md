@@ -105,6 +105,19 @@ uv run python -m traceguard.stability \
 The code marks scripted or fake backends `TEST_ONLY`; those results must not be presented as
 measured benchmark evidence.
 
+## Public evidence
+
+- [Live Core/MCP read-path smoke](examples/agent-context-live-smoke.json): structured catalog
+  search, exact MLModel retrieval, and three-hop upstream lineage.
+- [Live governed write-back receipt](examples/governed-writeback-live.json): the approved fixed
+  surface of five MCP mutations and three GraphQL operations.
+- [Time-window baseline](examples/time-only-baseline.json): eight camera false positives and one
+  model-incident false negative.
+- [Containment plans](examples/README.md): deterministic camera and model plans, fixture truth,
+  and the evidence publication policy.
+- [DataHub Core issue evidence](https://github.com/datahub-project/datahub/issues/18607#issuecomment-5127283474)
+  and the [Windows CP949 quickstart fix](https://github.com/datahub-project/datahub/pull/18758).
+
 ## Tests
 
 ```shell
