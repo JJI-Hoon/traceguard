@@ -1,0 +1,53 @@
+# TraceGuard architecture
+
+```mermaid
+flowchart LR
+    Alert["Silent quality alert"] --> Agent["One investigation loop"]
+    DH["DataHub MCP\nsearch · lineage · entities"] --> Agent
+    DB["Synthetic DuckDB\nsame access in both conditions"] --> Agent
+    Agent --> Selector["Evidence-backed selector\ncamera+calibration or model version"]
+    Selector --> Engine["Deterministic containment engine"]
+    DB --> Engine
+    Engine --> Plan["Fingerprint: pending plan\nRED · AMBER · GREEN"]
+    Plan --> Human{"Human approval"}
+    Human -->|Rejected or stale| Block["Blocked"]
+    Human -->|Exact fingerprint approved| MES["Mock MES\nhold · reinspection · recall · rollback"]
+    MES --> Writeback["Fixed governed write-back"]
+    Writeback --> DHUI["DataHub UI\nIncident · tags · properties · document"]
+```
+
+## Trust boundary
+
+The LLM can only inspect catalog metadata and issue bounded read-only SQL. It submits an exposure
+selector through a strict function schema. It cannot classify LOT risk, approve a plan, mutate
+DataHub, or call MES actions.
+
+The deterministic engine evaluates susceptibility, downstream reinspection evidence, inventory,
+and shipment state. Approval binds to the canonical plan through SHA-256. A changed plan invalidates
+the approval, and every Mock MES action uses a deterministic idempotency key.
+
+## Controlled experiment
+
+| Condition | Agent code and prompt | DuckDB access | DataHub context |
+|---|---|---|---|
+| Agent + DataHub | Same | Same | Search, lineage, entity metadata |
+| Agent, tables only | Same | Same | Removed |
+| Time heuristic | Not an agent | Production time only | Removed |
+
+Ground truth is generated into `examples/incident-ground-truth.json` and never stored in the
+runtime DuckDB. Only the evaluator can read it.
+
+## Governed write surface
+
+After approval, the model-deployment scenario exercises eight fixed operations:
+
+1. GraphQL `raiseIncident`
+2. MCP `add_structured_properties`
+3. MCP `add_tags`
+4. MCP `add_terms`
+5. MCP `update_description`
+6. MCP `save_document`
+7. GraphQL `updateDeprecation`
+8. GraphQL `updateIncidentStatus`
+
+The agent never receives general mutation access or raw GraphQL credentials.

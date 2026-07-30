@@ -1,0 +1,223 @@
+{
+  "schema_version": "1.0.0",
+  "runs": [
+    {
+      "run": {
+        "condition": "TIME_FILTER_HEURISTIC",
+        "incident_id": "INC-CAMERA-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-004",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-005",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-006",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-007",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-008",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-009",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-010",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-011",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-012",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-013",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-014",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-015",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-016",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-017",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-018",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 3
+          }
+        ],
+        "context_profile": [
+          "production_lots.started_at",
+          "shipment_status"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "TIME_FILTER_HEURISTIC",
+        "incident_id": "INC-CAMERA-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 15,
+        "true_positive_lot_count": 7,
+        "false_positive_lot_count": 8,
+        "false_negative_lot_count": 0,
+        "action_lot_recall_percent": 100.0,
+        "action_lot_precision_percent": 46.7,
+        "exact_action_set_match": false,
+        "predicted_action_unit_count": 65
+      }
+    },
+    {
+      "run": {
+        "condition": "TIME_FILTER_HEURISTIC",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-019",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-020",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-021",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-022",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-023",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-024",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-025",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-026",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-027",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-028",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-029",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-030",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          }
+        ],
+        "context_profile": [
+          "production_lots.started_at",
+          "shipment_status"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "TIME_FILTER_HEURISTIC",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 12,
+        "true_positive_lot_count": 6,
+        "false_positive_lot_count": 6,
+        "false_negative_lot_count": 1,
+        "action_lot_recall_percent": 85.7,
+        "action_lot_precision_percent": 50.0,
+        "exact_action_set_match": false,
+        "predicted_action_unit_count": 72
+      }
+    }
+  ]
+}

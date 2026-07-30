@@ -1,0 +1,62 @@
+{
+  "generator_version": "2.0.0",
+  "synthetic_only": true,
+  "manufacturing_process": "EV battery-cell tab-weld visual inspection",
+  "table_count": 9,
+  "lot_count": 30,
+  "unit_count": 155,
+  "shipment_count": 5,
+  "shipment_item_count": 50,
+  "training_example_count": 800,
+  "containment_action_count": 0,
+  "models": {
+    "v1": {
+      "algorithm": "batch-gradient-descent-logistic-regression",
+      "artifact": "work/models/quality_detector_v1.json",
+      "artifact_sha256": "eda8126c5ff83030a82115a39667125546f217376e9787c96b0da0b0d7cfba85",
+      "training_row_count": 400,
+      "corrupted_training_label_count": 0
+    },
+    "v2": {
+      "algorithm": "batch-gradient-descent-logistic-regression",
+      "artifact": "work/models/quality_detector_v2.json",
+      "artifact_sha256": "24aa8f9f693696460fba90e7de33c5bfa3b7852b508378c8fb30b45d3e85edd7",
+      "training_row_count": 400,
+      "corrupted_training_label_count": 50
+    }
+  },
+  "scenarios": {
+    "INC-CAMERA-001": {
+      "lineage_exposed_lot_count": 12,
+      "lineage_exposed_unit_count": 47,
+      "action_lot_count": 7,
+      "exonerated_exposed_lot_count": 5,
+      "red_action_lot_count": 2,
+      "amber_action_lot_count": 5,
+      "false_negative_unit_count": 7,
+      "time_only_baseline": {
+        "candidate_lot_count": 15,
+        "true_positive_lot_count": 7,
+        "false_positive_lot_count": 8,
+        "false_negative_lot_count": 0,
+        "action_recall_percent": 100.0
+      }
+    },
+    "INC-MODEL-001": {
+      "lineage_exposed_lot_count": 9,
+      "lineage_exposed_unit_count": 54,
+      "action_lot_count": 7,
+      "exonerated_exposed_lot_count": 2,
+      "red_action_lot_count": 2,
+      "amber_action_lot_count": 5,
+      "false_negative_unit_count": 7,
+      "time_only_baseline": {
+        "candidate_lot_count": 12,
+        "true_positive_lot_count": 6,
+        "false_positive_lot_count": 6,
+        "false_negative_lot_count": 1,
+        "action_recall_percent": 85.7
+      }
+    }
+  }
+}

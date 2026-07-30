@@ -1,0 +1,131 @@
+# TraceGuard
+
+**Governed AI quality containment powered by DataHub**
+
+When a production quality model silently fails, TraceGuard follows DataHub lineage to identify
+the physical LOTs and shipments exposed to its decisions, computes the minimum safe containment
+scope, requires human approval, simulates MES actions, and writes the governed result back to
+DataHub.
+
+The main camera incident narrows **12 exposed LOTs / 47 units** to **7 action LOTs / 28 units**:
+two shipment recalls and five hold-and-reinspection plans. Five exposed LOTs are cleared by
+product susceptibility or downstream QMS evidence.
+
+## Why DataHub matters
+
+TraceGuard treats DataHub as operational context, not a catalog screenshot:
+
+1. the agent searches catalog entities and traverses sensor, feature, model, decision, inventory,
+   and shipment lineage;
+2. a deterministic Python engine resolves physical exposure and classifies RED, AMBER, and GREEN;
+3. a human approves the exact SHA-256 fingerprint of the proposed plan;
+4. approved results write back an Incident, structured properties, tags, terms, description,
+   decision document, model deprecation, and Incident status.
+
+The benchmark holds the LLM, agent loop, prompt, and DuckDB access constant. The DataHub condition
+adds only catalog search, lineage, and entity context. A time-window heuristic remains as a third
+baseline. Every LLM condition must also reproduce the same action set in five of five runs.
+
+## Architecture
+
+See [docs/architecture.md](docs/architecture.md) for the execution boundary and governed write
+surface.
+
+## Verified self-hosted baseline
+
+- DataHub Core `v1.6.0`
+- `mcp-server-datahub==0.6.0`
+- MCP mutations explicitly enabled with `TOOLS_IS_MUTATION_ENABLED=true`
+- allow-listed GraphQL wrappers for `raiseIncident`, `updateIncidentStatus`, and
+  `updateDeprecation`
+- Agent Registry, Change Proposals, and first-class `mlModelDeployment` excluded after live Core
+  capability gates
+- synthetic data and actions only
+
+## Quick start
+
+Prerequisites:
+
+- Python 3.11
+- [uv](https://docs.astral.sh/uv/)
+- Docker Desktop with enough memory for DataHub Core
+
+Copy `.env.example` to `.env`. Then, on macOS or Linux:
+
+```shell
+make demo
+```
+
+This installs the pinned environment, generates the deterministic fixture, starts and seeds
+DataHub Core, runs capability verification and tests, generates the deterministic baseline, and
+opens the Streamlit demo.
+
+For an already-running Core instance:
+
+```shell
+./scripts/day0.sh --skip-quickstart
+make baseline
+make app
+```
+
+On Windows:
+
+```powershell
+.\scripts\day0.ps1
+python -m uv run python -m traceguard.benchmark
+python -m uv run streamlit run src/traceguard/streamlit_app.py
+```
+
+Run the Mock MES API separately if desired:
+
+```shell
+make mes
+```
+
+Its OpenAPI UI is available at `http://127.0.0.1:8090/docs`.
+
+## LLM benchmark
+
+Set `OPENAI_API_KEY` locally. The default model is `gpt-5.6-sol` through the OpenAI Responses API.
+Run each measured profile separately:
+
+```shell
+uv run python -m traceguard.stability \
+  --profile DATAHUB_CONTEXT \
+  --output examples/stability-datahub.json
+
+uv run python -m traceguard.stability \
+  --profile TABLES_ONLY \
+  --output examples/stability-tables-only.json
+```
+
+The code marks scripted or fake backends `TEST_ONLY`; those results must not be presented as
+measured benchmark evidence.
+
+## Tests
+
+```shell
+uv run pytest
+uv run ruff check .
+```
+
+The current suite covers fixture invariants, real logistic-model generation, exposure resolution,
+the three-condition benchmark schema, safe read-only agent tools, five-run stability, approval
+fingerprints, idempotent Mock MES actions, the FastAPI surface, GraphQL wrappers, and governed
+DataHub write-back.
+
+## Beyond manufacturing
+
+The same digital-to-physical exposure pattern applies to loan decision models (trace affected
+applications), insurance claims (identify claims scored by a bad model), and content moderation
+(find decisions made under a faulty policy or model version).
+
+## Responsible use
+
+All factory, model, shipment, and MES data is synthetic. The LLM cannot execute containment or
+arbitrary GraphQL. High-risk actions are deterministic, allow-listed, fingerprinted, approved by
+a human, and idempotent.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

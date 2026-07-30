@@ -1,0 +1,89 @@
+import json
+from pathlib import Path
+
+from traceguard.agent import AgentConditionRunner, BackendTurn, ToolCall
+from traceguard.benchmark import BenchmarkEvaluator
+from traceguard.containment import CAMERA_INCIDENT
+from traceguard.stability import run_stability_gate, write_stability_report
+from traceguard.synthetic_factory import generate_factory_data
+
+
+class StableBackend:
+    name = "SCRIPTED_STABILITY_TEST"
+    model = "scripted"
+
+    def respond(self, *, instructions, input_items, tools):
+        call = ToolCall(
+            call_id="submit",
+            name="submit_investigation",
+            arguments={
+                "selector_type": CAMERA_INCIDENT.selector_type,
+                "selector_value": CAMERA_INCIDENT.selector_value,
+                "evidence": ["runtime evidence"],
+                "summary": "Stable scripted selector.",
+            },
+        )
+        return BackendTurn(
+            output_items=(
+                {
+                    "type": "function_call",
+                    "call_id": call.call_id,
+                    "name": call.name,
+                    "arguments": json.dumps(call.arguments),
+                },
+            ),
+            tool_calls=(call,),
+        )
+
+
+def test_five_run_gate_requires_identical_selector_and_action_set(tmp_path: Path):
+    truth_path = tmp_path / "truth.json"
+    database_path = generate_factory_data(
+        tmp_path / "factory.duckdb",
+        ground_truth_path=truth_path,
+    ).database_path
+    runner = AgentConditionRunner(
+        database_path=database_path,
+        backend_factory=StableBackend,
+        profile="TABLES_ONLY",
+    )
+
+    gate = run_stability_gate(
+        runner,
+        CAMERA_INCIDENT,
+        BenchmarkEvaluator(truth_path),
+        repeat_count=5,
+    )
+
+    assert gate.completed_runs == 5
+    assert gate.identical_action_set_count == 5
+    assert gate.unique_selectors == (
+        f"{CAMERA_INCIDENT.selector_type}:{CAMERA_INCIDENT.selector_value}",
+    )
+    assert gate.passed is True
+    assert gate.evidence_status == "TEST_ONLY"
+
+
+def test_scripted_stability_output_is_marked_test_only(tmp_path: Path):
+    truth_path = tmp_path / "truth.json"
+    database_path = generate_factory_data(
+        tmp_path / "factory.duckdb",
+        ground_truth_path=truth_path,
+    ).database_path
+    gate = run_stability_gate(
+        AgentConditionRunner(
+            database_path=database_path,
+            backend_factory=StableBackend,
+            profile="TABLES_ONLY",
+        ),
+        CAMERA_INCIDENT,
+        BenchmarkEvaluator(truth_path),
+        repeat_count=5,
+    )
+    output_path = tmp_path / "stability.json"
+
+    write_stability_report([gate], output_path)
+    payload = json.loads(output_path.read_text(encoding="utf-8"))
+
+    assert payload["evidence_status"] == "TEST_ONLY"
+    assert payload["all_gates_passed"] is True
