@@ -20,6 +20,8 @@ Current verified artifacts:
 - `containment-plan-model.json`: includes the backfilled `LOT-002` outside the production window.
 - `time-only-baseline.json`: deterministic third condition with false positives and a model-scenario
   false negative.
+- `ui-e2e-smoke.json`: browser-verified Streamlit path across both incident views, human
+  approval, Mock MES execution, and governed DataHub write-back.
 
 The benchmark truth file is intentionally not stored in the runtime DuckDB database. Agent and
 containment code must not read it during an investigation.

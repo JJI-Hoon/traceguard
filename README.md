@@ -118,6 +118,8 @@ condition that does not reproduce the exact action set 5/5.
   search, exact MLModel retrieval, and three-hop upstream lineage.
 - [Live governed write-back receipt](examples/governed-writeback-live.json): the approved fixed
   surface of five MCP mutations and three GraphQL operations.
+- [Browser E2E smoke](examples/ui-e2e-smoke.json): both incident views, fingerprinted approval,
+  Mock MES execution, and the Streamlit-triggered governed write-back path.
 - [Time-window baseline](examples/time-only-baseline.json): eight camera false positives and one
   model-incident false negative.
 - [Containment plans](examples/README.md): deterministic camera and model plans, fixture truth,

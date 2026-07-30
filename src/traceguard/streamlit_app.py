@@ -101,7 +101,8 @@ def main() -> None:
 
     st.subheader("Human approval")
     st.code(fingerprint, language=None)
-    with st.form(f"approval-{incident_id}"):
+    approval_result_key = f"approval-result-{incident_id}"
+    with st.form(f"approval-form-{incident_id}"):
         approver = st.text_input("Approver", placeholder="judge@example.test")
         decision = st.radio("Decision", ("APPROVED", "REJECTED"), horizontal=True)
         submitted = st.form_submit_button("Record decision")
@@ -113,12 +114,12 @@ def main() -> None:
                 approver=approver,
                 decision=decision,
             )
-            st.session_state[f"approval-{incident_id}"] = approval
+            st.session_state[approval_result_key] = approval
             st.success(f"Decision recorded: {approval.approval_id}")
         except ValueError as exc:
             st.error(str(exc))
 
-    approval = st.session_state.get(f"approval-{incident_id}")
+    approval = st.session_state.get(approval_result_key)
     if approval:
         st.json(asdict(approval))
         if st.button("Execute approved synthetic MES plan", type="primary"):

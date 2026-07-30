@@ -1,0 +1,46 @@
+{
+  "run_at_utc": "2026-07-30T09:52:39Z",
+  "environment": {
+    "app": "Streamlit",
+    "browser": "Codex in-app Chromium",
+    "datahub": "Core 1.6.0",
+    "data": "synthetic"
+  },
+  "checks": {
+    "camera_incident": {
+      "exposed_lots": 12,
+      "action_lots": 7,
+      "exposed_units": 47,
+      "action_units": 28,
+      "red_recalls": 2,
+      "amber_reinspections": 5,
+      "passed": true
+    },
+    "model_incident": {
+      "exposed_lots": 9,
+      "action_lots": 7,
+      "exposed_units": 54,
+      "action_units": 42,
+      "red_recalls": 2,
+      "amber_reinspections": 5,
+      "passed": true
+    },
+    "human_approval": {
+      "plan_fingerprint_visible": true,
+      "approved_decision_recorded": true,
+      "passed": true
+    },
+    "mock_mes": {
+      "receipt_visible": true,
+      "idempotent_operations_reported": true,
+      "passed": true
+    },
+    "datahub_writeback": {
+      "governed_receipt_visible": true,
+      "completed_without_ui_error": true,
+      "passed": true
+    },
+    "browser_console_errors": 0
+  },
+  "result": "PASS"
+}
