@@ -14,6 +14,8 @@ Current verified artifacts:
 - `incident-ground-truth.json`: benchmark-only expected containment tiers for both incidents.
 - `agent-context-live-smoke.json`: read-only live Core/MCP verification for search, entities, and
   three-hop upstream lineage. It is not an LLM benchmark result.
+- `governed-writeback-live.json`: live synthetic Core receipt for the approved eight-operation
+  DataHub write-back surface. It contains no credentials or production data.
 - `containment-plan-camera.json`: 12 exposed LOTs / 47 units narrowed to 7 LOTs / 28 units.
 - `containment-plan-model.json`: includes the backfilled `LOT-002` outside the production window.
 - `time-only-baseline.json`: deterministic third condition with false positives and a model-scenario
