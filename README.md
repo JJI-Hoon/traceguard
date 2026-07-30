@@ -3,6 +3,8 @@
 [![CI](https://github.com/JJI-Hoon/traceguard/actions/workflows/ci.yml/badge.svg)](https://github.com/JJI-Hoon/traceguard/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
+![TraceGuard digital-to-physical containment graph](assets/devpost-thumbnail.png)
+
 **Governed AI quality containment powered by DataHub**
 
 When a production quality model silently fails, TraceGuard follows DataHub lineage to identify
