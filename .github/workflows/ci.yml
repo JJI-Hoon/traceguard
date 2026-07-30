@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install pinned environment
+        run: uv sync --frozen --dev
+      - name: Regenerate deterministic fixture
+        run: uv run python -m traceguard.synthetic_factory --overwrite
+      - name: Test
+        run: uv run pytest
+      - name: Lint
+        run: uv run ruff check .
