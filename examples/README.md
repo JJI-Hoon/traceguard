@@ -45,6 +45,9 @@ Current verified artifacts:
   false negative.
 - `ui-e2e-smoke.json`: browser-verified Streamlit path across both incident views, human
   approval, Mock MES execution, and governed DataHub write-back.
+- `non-windows-clean-clone.json`: fresh Debian/Python 3.11 public-clone verification for
+  dependency installation, fixture regeneration, 46 tests, Ruff, baseline generation, and the
+  bash entrypoint. Nested DataHub Core startup is explicitly out of scope for this receipt.
 
 The benchmark truth file is intentionally not stored in the runtime DuckDB database. Agent and
 containment code must not read it during an investigation.
@@ -65,4 +68,5 @@ backends are labeled `TEST_ONLY` and must not be published as measured evidence.
 | DataHub-only production route mapping | VERIFIED | `deployment-context-live.json` |
 | Eight-operation governed write-back | VERIFIED | `governed-writeback-live.json` |
 | Approval → MES → write-back UI path | VERIFIED | `ui-e2e-smoke.json` |
+| Non-Windows clean clone | VERIFIED | `non-windows-clean-clone.json` |
 | Agent + DataHub vs tables-only LLM ablation | GATED | Published only after real 5/5 runs |

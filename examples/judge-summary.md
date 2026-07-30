@@ -51,6 +51,8 @@ heuristic remains a third, deterministic reference condition.
 - [`governed-writeback-live.json`](governed-writeback-live.json): live DataHub mutation receipt,
   including a Decision document that was read back from Core before success was reported.
 - [`ui-e2e-smoke.json`](ui-e2e-smoke.json): browser-verified approval, Mock MES, and write-back flow.
+- [`non-windows-clean-clone.json`](non-windows-clean-clone.json): fresh Debian/Python 3.11 clone
+  with 46 tests, Ruff, fixture regeneration, baseline generation, and bash syntax all passing.
 
 Measured LLM comparison files are intentionally absent until both real agent profiles complete
 five identical-action-set runs. Test doubles are never presented as benchmark evidence.

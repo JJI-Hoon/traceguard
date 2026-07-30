@@ -1,0 +1,36 @@
+{
+  "run_at_utc": "2026-07-31T00:38:00Z",
+  "source": {
+    "repository": "https://github.com/JJI-Hoon/traceguard",
+    "commit": "75ff28bdffedbd03d8007758af6234abaa4d63f5",
+    "clone": "fresh shallow public clone"
+  },
+  "environment": {
+    "container": "python:3.11-slim-bookworm",
+    "container_digest": "sha256:b18992999dbe963a45a8a4da40ac2b1975be1a776d939d098c647482bcad5cba",
+    "os_family": "Debian Linux",
+    "python": "3.11.15",
+    "host_state_reused": false
+  },
+  "checks": {
+    "uv_sync_frozen_dev": "PASS",
+    "deterministic_fixture_regeneration": "PASS",
+    "pytest": {
+      "result": "PASS",
+      "passed": 46
+    },
+    "ruff": "PASS",
+    "deterministic_baseline": {
+      "result": "PASS",
+      "camera_false_positives": 8,
+      "model_false_positives": 6,
+      "model_false_negatives": 1
+    },
+    "day0_bash_syntax": "PASS"
+  },
+  "scope_boundary": {
+    "datahub_core_started_in_container": false,
+    "reason": "Nested Docker was intentionally excluded; live Core and MCP paths have separate public receipts."
+  },
+  "result": "PASS"
+}
