@@ -51,11 +51,22 @@ surface.
 
 ## Quick start
 
+> **Docker allocation:** DataHub's tested quickstart configuration uses **2 CPUs, 8 GB RAM,
+> 2 GB swap, and 13 GB of free disk**. Allocate these resources to Docker Desktop before
+> starting Core. See the
+> [official DataHub quickstart requirements](https://github.com/datahub-project/datahub/blob/504a70eb28bddbfbc31c875c3cd59dfe17465de8/docs/quickstart.md).
+
+> **Review without running DataHub:** Start with the
+> [published evidence index](examples/README.md), the
+> [live Core/MCP read trace](examples/agent-context-live-smoke.json), the
+> [governed write-back receipt](examples/governed-writeback-live.json), and the
+> [browser E2E receipt](examples/ui-e2e-smoke.json).
+
 Prerequisites:
 
 - Python 3.11
 - [uv](https://docs.astral.sh/uv/)
-- Docker Desktop with enough memory for DataHub Core
+- Docker Desktop with the allocation above
 
 Copy `.env.example` to `.env`. Then, on macOS or Linux:
 
@@ -150,6 +161,14 @@ applications), insurance claims (identify claims scored by a bad model), and con
 All factory, model, shipment, and MES data is synthetic. The LLM cannot execute containment or
 arbitrary GraphQL. High-risk actions are deterministic, allow-listed, fingerprinted, approved by
 a human, and idempotent.
+
+## Provenance and AI assistance
+
+TraceGuard was created during the hackathon submission period. AI coding assistants, including
+Codex, were used for implementation, testing, documentation, and review. Every submitted behavior
+is backed by automated tests, public execution receipts, or an explicit unmeasured gate. No
+company-private data, code, or process documents were used; the complete factory datapack is
+synthetic.
 
 ## License
 
