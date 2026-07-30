@@ -28,6 +28,8 @@ TraceGuard treats DataHub as operational context, not a catalog screenshot:
 The benchmark holds the LLM, agent loop, prompt, and DuckDB access constant. The DataHub condition
 adds only catalog search, lineage, and entity context. A time-window heuristic remains as a third
 baseline. Every LLM condition must also reproduce the same action set in five of five runs.
+Each stability artifact includes the complete read-only tool trace, evidence, selector, context
+profile, and deterministic action set for every run.
 
 ## Architecture
 

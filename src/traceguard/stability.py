@@ -6,6 +6,7 @@ import argparse
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
 
@@ -19,6 +20,10 @@ class StabilityRun:
     run_index: int
     selector_type: str
     selector_value: str
+    evidence: tuple[str, ...]
+    summary: str
+    context_profile: tuple[str, ...]
+    tool_calls: tuple[dict[str, Any], ...]
     action_lot_ids: tuple[str, ...]
     metrics: BenchmarkMetrics
 
@@ -52,9 +57,7 @@ def run_stability_gate(
     if repeat_count < 2:
         raise ValueError("repeat_count must be at least 2")
 
-    executions = [
-        runner.run(incident, run_index=index) for index in range(1, repeat_count + 1)
-    ]
+    executions = [runner.run(incident, run_index=index) for index in range(1, repeat_count + 1)]
     runs = []
     for execution in executions:
         action_set = tuple(
@@ -65,15 +68,17 @@ def run_stability_gate(
                 run_index=execution.condition_run.run_index,
                 selector_type=execution.investigation.selector_type,
                 selector_value=execution.investigation.selector_value,
+                evidence=execution.investigation.evidence,
+                summary=execution.investigation.summary,
+                context_profile=execution.condition_run.context_profile,
+                tool_calls=execution.investigation.tool_calls,
                 action_lot_ids=action_set,
                 metrics=evaluator.evaluate(execution.condition_run),
             )
         )
 
     unique_action_sets = tuple(sorted({run.action_lot_ids for run in runs}))
-    unique_selectors = tuple(
-        sorted({f"{run.selector_type}:{run.selector_value}" for run in runs})
-    )
+    unique_selectors = tuple(sorted({f"{run.selector_type}:{run.selector_value}" for run in runs}))
     reference_set = runs[0].action_lot_ids
     identical_count = sum(run.action_lot_ids == reference_set for run in runs)
     action_sets_stable = len(unique_action_sets) == 1

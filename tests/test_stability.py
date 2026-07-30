@@ -60,6 +60,13 @@ def test_five_run_gate_requires_identical_selector_and_action_set(tmp_path: Path
     assert gate.unique_selectors == (
         f"{CAMERA_INCIDENT.selector_type}:{CAMERA_INCIDENT.selector_value}",
     )
+    assert gate.runs[0].evidence == ("runtime evidence",)
+    assert gate.runs[0].context_profile == (
+        "list_factory_tables",
+        "describe_factory_table",
+        "query_factory_readonly",
+    )
+    assert gate.runs[0].tool_calls[-1]["name"] == "submit_investigation"
     assert gate.passed is True
     assert gate.evidence_status == "TEST_ONLY"
 
