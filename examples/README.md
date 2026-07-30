@@ -1,5 +1,25 @@
 # TraceGuard examples
 
+## 60-second review
+
+1. Open [`containment-plan-camera.json`](containment-plan-camera.json): 12 exposed LOTs / 47 units
+   become 7 action LOTs / 28 units; five exposed LOTs are cleared by evidence.
+2. Open [`containment-plan-model.json`](containment-plan-model.json): `LOT-002` is RED and already
+   delivered even though its production time is outside the incident window.
+3. Open [`time-only-baseline.json`](time-only-baseline.json): timestamp triage has six model-scenario
+   false positives and misses one actionable LOT.
+4. Open [`synthetic-data-summary.json`](synthetic-data-summary.json): the ablation context boundary
+   proves the shared decision table exposes only an opaque `inference_route_id`; model version and
+   deployment mapping live in DataHub.
+5. Open [`deployment-context-live.json`](deployment-context-live.json): self-hosted Core resolves
+   the PRODUCTION MLModel to the opaque route used by runtime decisions.
+6. Open [`governed-writeback-live.json`](governed-writeback-live.json): five MCP mutations and three
+   allow-listed GraphQL writes were executed against self-hosted DataHub Core.
+
+For an answer-first evidence map, see [`judge-summary.md`](judge-summary.md).
+
+## Evidence policy
+
 This directory will contain deterministic, judge-readable outputs:
 
 - complete agent execution traces;
@@ -14,6 +34,8 @@ Current verified artifacts:
 - `incident-ground-truth.json`: benchmark-only expected containment tiers for both incidents.
 - `agent-context-live-smoke.json`: read-only live Core/MCP verification for search, entities, and
   three-hop upstream lineage. It is not an LLM benchmark result.
+- `deployment-context-live.json`: live Core verification of the DataHub-only production
+  model-to-inference-route mapping used by the controlled ablation.
 - `governed-writeback-live.json`: live synthetic Core receipt for the approved eight-operation
   DataHub write-back surface. It contains no credentials or production data.
 - `containment-plan-camera.json`: 12 exposed LOTs / 47 units narrowed to 7 LOTs / 28 units.
@@ -33,3 +55,13 @@ The generator also writes deterministic v1 and v2 logistic-regression artifacts 
 Measured `stability-datahub.json`, `stability-tables-only.json`, full agent traces, approval
 records, and write-back receipts are added only after real backend execution. Scripted test
 backends are labeled `TEST_ONLY` and must not be published as measured evidence.
+
+| Claim | Status | Evidence |
+|---|---|---|
+| Deterministic minimum containment | VERIFIED | `containment-plan-*.json` |
+| Timestamp baseline misses `LOT-002` | VERIFIED | `time-only-baseline.json` |
+| Self-hosted DataHub read path | VERIFIED | `agent-context-live-smoke.json` |
+| DataHub-only production route mapping | VERIFIED | `deployment-context-live.json` |
+| Eight-operation governed write-back | VERIFIED | `governed-writeback-live.json` |
+| Approval → MES → write-back UI path | VERIFIED | `ui-e2e-smoke.json` |
+| Agent + DataHub vs tables-only LLM ablation | GATED | Published only after real 5/5 runs |

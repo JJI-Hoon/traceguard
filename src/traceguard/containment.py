@@ -8,6 +8,8 @@ from typing import Literal
 
 import duckdb
 
+from traceguard.synthetic_factory import INFERENCE_ROUTE_BY_MODEL
+
 RiskTier = Literal["RED", "AMBER", "GREEN"]
 ActionType = Literal["RECALL_SHIPMENT", "CREATE_REINSPECTION", "RELEASE"]
 
@@ -16,7 +18,7 @@ ActionType = Literal["RECALL_SHIPMENT", "CREATE_REINSPECTION", "RELEASE"]
 class IncidentSpec:
     incident_id: str
     scenario_type: str
-    selector_type: Literal["CAMERA_CALIBRATION", "MODEL_VERSION"]
+    selector_type: Literal["CAMERA_CALIBRATION", "INFERENCE_ROUTE"]
     selector_value: str
     time_window_start: str
     time_window_end: str
@@ -33,8 +35,8 @@ CAMERA_INCIDENT = IncidentSpec(
 MODEL_INCIDENT = IncidentSpec(
     incident_id="INC-MODEL-001",
     scenario_type="WRONG_MODEL_DEPLOYMENT",
-    selector_type="MODEL_VERSION",
-    selector_value="v2",
+    selector_type="INFERENCE_ROUTE",
+    selector_value=INFERENCE_ROUTE_BY_MODEL["v2"],
     time_window_start="2026-07-28T13:30:00+00:00",
     time_window_end="2026-07-28T22:30:00+00:00",
 )
@@ -124,12 +126,12 @@ class DeterministicContainmentEngine:
                 """,
                 [camera_id, calibration_id],
             ).fetchall()
-        elif incident.selector_type == "MODEL_VERSION":
+        elif incident.selector_type == "INFERENCE_ROUTE":
             rows = connection.execute(
                 """
                 SELECT DISTINCT lot_id
                 FROM manufacturing.inspection_decisions
-                WHERE model_version = ?
+                WHERE inference_route_id = ?
                 """,
                 [incident.selector_value],
             ).fetchall()

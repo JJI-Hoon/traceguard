@@ -1,4 +1,5 @@
 from traceguard.day0_assets import build_day0_assets
+from traceguard.synthetic_factory import INFERENCE_ROUTE_BY_MODEL
 
 
 def test_day0_assets_connect_model_to_dataset_jobs() -> None:
@@ -12,6 +13,13 @@ def test_day0_assets_connect_model_to_dataset_jobs() -> None:
     assert all(model.model_group == str(assets.model_group.urn) for model in assets.models)
     assert assets.models[1].custom_properties["traceguard.deployment_stage"] == "PRODUCTION"
     assert assets.models[0].custom_properties["traceguard.deployment_stage"] == "SUPERSEDED"
+    assert {
+        model.custom_properties["traceguard.model_version"]: model.custom_properties[
+            "traceguard.inference_route_id"
+        ]
+        for model in assets.models
+    } == INFERENCE_ROUTE_BY_MODEL
+    assert assets.models[1].custom_properties["traceguard.deployed_until"] == "OPEN"
     training_dataset = next(
         dataset
         for dataset in assets.datasets

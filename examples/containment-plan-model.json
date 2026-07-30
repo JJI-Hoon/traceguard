@@ -2,8 +2,8 @@
   "incident": {
     "incident_id": "INC-MODEL-001",
     "scenario_type": "WRONG_MODEL_DEPLOYMENT",
-    "selector_type": "MODEL_VERSION",
-    "selector_value": "v2",
+    "selector_type": "INFERENCE_ROUTE",
+    "selector_value": "route-c91e",
     "time_window_start": "2026-07-28T13:30:00+00:00",
     "time_window_end": "2026-07-28T22:30:00+00:00"
   },

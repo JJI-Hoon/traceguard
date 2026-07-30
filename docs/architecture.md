@@ -5,7 +5,7 @@ flowchart LR
     Alert["Silent quality alert"] --> Agent["One investigation loop"]
     DH["DataHub MCP\nsearch · lineage · entities"] --> Agent
     DB["Synthetic DuckDB\nsame access in both conditions"] --> Agent
-    Agent --> Selector["Evidence-backed selector\ncamera+calibration or model version"]
+    Agent --> Selector["Evidence-backed selector\ncamera+calibration or opaque inference route"]
     Selector --> Engine["Deterministic containment engine"]
     DB --> Engine
     Engine --> Plan["Fingerprint: pending plan\nRED · AMBER · GREEN"]
@@ -21,6 +21,11 @@ flowchart LR
 The LLM can only inspect catalog metadata and issue bounded read-only SQL. It submits an exposure
 selector through a strict function schema. It cannot classify LOT risk, approve a plan, mutate
 DataHub, or call MES actions.
+
+Factory decision rows deliberately contain an opaque `inference_route_id`, not a model version.
+The route-to-model-version mapping and deployment lifecycle live only on the DataHub MLModel
+entities. Both agent conditions receive identical DuckDB access, so this metadata boundary is the
+single controlled difference for the model incident.
 
 The deterministic engine evaluates susceptibility, downstream reinspection evidence, inventory,
 and shipment state. Approval binds to the canonical plan through SHA-256. A changed plan invalidates

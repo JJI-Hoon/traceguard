@@ -33,6 +33,10 @@ baseline. Every LLM condition must also reproduce the same action set in five of
 Each stability artifact includes the complete read-only tool trace, evidence, selector, context
 profile, and deterministic action set for every run.
 
+For the model incident, factory decision rows expose only an opaque `inference_route_id`. The
+route-to-model-version and deployment mapping exists only in governed DataHub MLModel metadata;
+`model_version` is intentionally absent from the runtime decision table.
+
 ## Architecture
 
 See [docs/architecture.md](docs/architecture.md) for the execution boundary and governed write
@@ -125,8 +129,12 @@ condition that does not reproduce the exact action set 5/5.
 
 ## Public evidence
 
+- [60-second judge summary](examples/judge-summary.md): answer-first result, safety boundary, and
+  direct artifact map for review without running Docker.
 - [Live Core/MCP read-path smoke](examples/agent-context-live-smoke.json): structured catalog
   search, exact MLModel retrieval, and three-hop upstream lineage.
+- [Live deployment-context boundary](examples/deployment-context-live.json): the PRODUCTION MLModel
+  maps to the opaque runtime inference route only through governed DataHub metadata.
 - [Live governed write-back receipt](examples/governed-writeback-live.json): the approved fixed
   surface of five MCP mutations and three GraphQL operations.
 - [Browser E2E smoke](examples/ui-e2e-smoke.json): both incident views, fingerprinted approval,

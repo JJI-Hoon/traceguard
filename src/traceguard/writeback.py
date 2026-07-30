@@ -71,7 +71,7 @@ class DataHubWritebackCoordinator:
         observations_urn = datasets["camera_observations"]
         model_urn = str(self.assets.models[1].urn)
         context_target = (
-            model_urn if plan.incident.selector_type == "MODEL_VERSION" else observations_urn
+            model_urn if plan.incident.selector_type == "INFERENCE_ROUTE" else observations_urn
         )
         operations: list[WritebackOperation] = []
 
@@ -105,7 +105,7 @@ class DataHubWritebackCoordinator:
             "urn:li:tag:TRACEGUARD_AMBER",
         ]
         tag_targets = [containment_urn]
-        if plan.incident.selector_type == "MODEL_VERSION":
+        if plan.incident.selector_type == "INFERENCE_ROUTE":
             tag_urns.append("urn:li:tag:TRACEGUARD_QUARANTINED")
             tag_targets.append(model_urn)
         self.mcp.call(
@@ -167,7 +167,7 @@ class DataHubWritebackCoordinator:
         )
         operations.append(WritebackOperation("save_document", document_urn, "APPLIED"))
 
-        if plan.incident.selector_type == "MODEL_VERSION":
+        if plan.incident.selector_type == "INFERENCE_ROUTE":
             self.graphql.update_deprecation(
                 resource_urn=model_urn,
                 deprecated=True,

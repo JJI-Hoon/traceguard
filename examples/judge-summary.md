@@ -1,0 +1,55 @@
+# TraceGuard judge summary
+
+TraceGuard uses DataHub lineage and governed metadata to convert a silent ML failure into the
+smallest safe physical containment plan.
+
+## The result
+
+| Scenario | Lineage-exposed | Action scope | Cleared by evidence |
+|---|---:|---:|---:|
+| Camera lighting drift | 12 LOTs / 47 units | 7 LOTs / 28 units | 5 LOTs / 19 units |
+| Wrong production model | 9 LOTs / 54 units | 7 LOTs / 42 units | 2 LOTs / 12 units |
+
+The camera scenario tests sensor-path precision. The model scenario tests version-path recall and
+contains `LOT-002`, a delivered six-unit LOT whose decision was delayed and backfilled after its
+production time. A timestamp filter misses it.
+
+## Why DataHub changes the answer
+
+Both LLM conditions use the same agent loop, prompt, and read-only DuckDB tools. The runtime
+`inspection_decisions` table records only an opaque `inference_route_id`. It does not record
+`model_version`, lifecycle stage, or deployment interval.
+
+The route-to-model mapping exists on DataHub MLModel entities:
+
+`MLModel lifecycle + custom properties → inference route → decision rows → LOT → inventory → shipment`
+
+Removing DataHub therefore removes governed deployment context, not SQL capability. The timestamp
+heuristic remains a third, deterministic reference condition.
+
+## Safety boundary
+
+- The LLM investigates and selects evidence; it never calculates RED/AMBER/GREEN.
+- A deterministic engine calculates containment from runtime factory evidence.
+- Human approval is bound to the exact plan fingerprint.
+- Mock MES actions are allow-listed and idempotent.
+- Approved outcomes write back to DataHub through five MCP mutations and three narrow GraphQL
+  operations.
+
+## Evidence map
+
+- [`synthetic-data-summary.json`](synthetic-data-summary.json): fixture counts, trained-model hashes,
+  and the ablation context boundary.
+- [`containment-plan-camera.json`](containment-plan-camera.json): five exonerated exposed LOTs.
+- [`containment-plan-model.json`](containment-plan-model.json): `LOT-002` recall evidence.
+- [`time-only-baseline.json`](time-only-baseline.json): deterministic false positives and false
+  negative.
+- [`agent-context-live-smoke.json`](agent-context-live-smoke.json): live DataHub search, MLModel
+  entity retrieval, and three-hop lineage.
+- [`deployment-context-live.json`](deployment-context-live.json): live self-hosted MLModel
+  lifecycle and route-to-model mapping.
+- [`governed-writeback-live.json`](governed-writeback-live.json): live DataHub mutation receipt.
+- [`ui-e2e-smoke.json`](ui-e2e-smoke.json): browser-verified approval, Mock MES, and write-back flow.
+
+Measured LLM comparison files are intentionally absent until both real agent profiles complete
+five identical-action-set runs. Test doubles are never presented as benchmark evidence.

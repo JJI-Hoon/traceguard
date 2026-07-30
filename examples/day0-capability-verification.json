@@ -1,5 +1,5 @@
 {
-  "verified_at": "2026-07-30T15:05:00+09:00",
+  "verified_at": "2026-07-31T00:03:40+09:00",
   "environment": {
     "datahub_core": "1.6.0",
     "acryl_datahub": "1.6.0.16",
@@ -13,7 +13,11 @@
     "production_model_graphql_type": "MLMODEL",
     "training_job_urn": "urn:li:dataJob:(urn:li:dataFlow:(traceguard,quality_model_pipeline,PROD),train_quality_detector)",
     "inference_job_urn": "urn:li:dataJob:(urn:li:dataFlow:(traceguard,quality_model_pipeline,PROD),run_quality_inference)",
-    "containment_state": "PENDING_APPROVAL",
+    "production_inference_route_id": "route-c91e",
+    "production_deployment_stage": "PRODUCTION",
+    "production_deployed_from": "2026-07-28T13:30:00Z",
+    "production_deployed_until": "OPEN",
+    "containment_state": "APPROVED",
     "document_urn": "urn:li:document:shared-d044ff54-a78a-434f-b250-500f2b31d8db",
     "incident_urn": "urn:li:incident:d184f19d-a2e5-4727-9292-cfb04ed969c5"
   },
@@ -24,13 +28,14 @@
     "mcp_save_document": "GO",
     "graphql_raise_incident": "GO",
     "mlmodel_datajob_lineage": "GO",
+    "datahub_only_route_mapping": "GO",
     "agent_registry": "NO_GO",
     "change_proposals": "NO_GO",
     "mlmodeldeployment": "NO_GO",
     "data_contracts": "CUT"
   },
   "verification": {
-    "tests_passed": 18,
+    "tests_passed": 44,
     "ruff": "PASS",
     "agent_registry_types": [],
     "proposal_mutations": []

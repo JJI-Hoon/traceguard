@@ -28,7 +28,7 @@ from traceguard.containment import (
 )
 
 ProfileName = Literal["DATAHUB_CONTEXT", "TABLES_ONLY"]
-SelectorType = Literal["CAMERA_CALIBRATION", "MODEL_VERSION"]
+SelectorType = Literal["CAMERA_CALIBRATION", "INFERENCE_ROUTE"]
 
 SYSTEM_INSTRUCTIONS = """\
 You investigate silent production ML quality failures.
@@ -36,11 +36,12 @@ You investigate silent production ML quality failures.
 Find the exact exposure selector supported by available evidence. Use read-only tools to
 inspect catalog context and factory tables. Do not classify risk, invent LOTs, or recommend
 actions. Do not use production time alone as exposure evidence when a camera calibration or
-model version can be resolved.
+governed inference route can be resolved.
 
 Finish by calling submit_investigation exactly once with:
-- selector_type: CAMERA_CALIBRATION or MODEL_VERSION
-- selector_value: camera_id|calibration_id for camera incidents, or the recorded version value
+- selector_type: CAMERA_CALIBRATION or INFERENCE_ROUTE
+- selector_value: camera_id|calibration_id for camera incidents, or the opaque inference route
+  mapped to the affected production model in DataHub
 - evidence: concise evidence references, including DataHub URNs when DataHub tools are available
 - summary: a short factual explanation
 """
@@ -52,9 +53,9 @@ INCIDENT_ALERTS = {
         "AI inspection decisions. Other cameras were active in the same period."
     ),
     "INC-MODEL-001": (
-        "The production quality detector version deployed around 2026-07-28 13:30–22:30 UTC "
-        "may be faulty. Determine the exact model_version recorded on decisions. Include "
-        "delayed or backfilled decisions; production timestamps are not sufficient."
+        "A silent miss-rate alert fired for the production quality detector. Determine the "
+        "exact inference_route_id mapped to the affected PRODUCTION model in governed metadata. "
+        "Include delayed or backfilled decisions; production timestamps are not sufficient."
     ),
 }
 
@@ -392,7 +393,7 @@ SUBMIT_TOOL = ToolDefinition(
         {
             "selector_type": {
                 "type": "string",
-                "enum": ["CAMERA_CALIBRATION", "MODEL_VERSION"],
+                "enum": ["CAMERA_CALIBRATION", "INFERENCE_ROUTE"],
             },
             "selector_value": {"type": "string", "minLength": 1},
             "evidence": {
@@ -543,7 +544,7 @@ class InvestigationAgent:
         selector_value = str(arguments.get("selector_value", "")).strip()
         evidence = arguments.get("evidence")
         summary = str(arguments.get("summary", "")).strip()
-        if selector_type not in {"CAMERA_CALIBRATION", "MODEL_VERSION"}:
+        if selector_type not in {"CAMERA_CALIBRATION", "INFERENCE_ROUTE"}:
             raise ValueError("Invalid selector_type")
         if selector_type != incident.selector_type:
             raise ValueError("Submitted selector_type does not match the incident class")

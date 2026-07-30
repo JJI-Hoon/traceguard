@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from traceguard.agent import (
+    INCIDENT_ALERTS,
     AgentConditionRunner,
     BackendTurn,
     InvestigationAgent,
@@ -118,6 +119,18 @@ def test_readonly_sql_guard_rejects_mutation_and_multiple_statements(tmp_path: P
         tools.query_readonly({"sql": "DELETE FROM manufacturing.production_lots"})
     with pytest.raises(ValueError, match="one SQL statement"):
         tools.query_readonly({"sql": "SELECT * FROM manufacturing.production_lots; DROP TABLE x"})
+
+
+def test_tables_only_decisions_do_not_reveal_model_version_mapping(tmp_path: Path):
+    database_path = generate_factory_data(tmp_path / "factory.duckdb").database_path
+    tools = ReadOnlyDuckDBTools(database_path)
+
+    description = tools.describe_table({"table": "inspection_decisions"})
+    column_names = {row["column_name"] for row in description["rows"]}
+
+    assert "inference_route_id" in column_names
+    assert "model_version" not in column_names
+    assert "route-c91e" not in INCIDENT_ALERTS["INC-MODEL-001"]
 
 
 def test_mcp_result_normalization_prefers_data_and_parses_text_json():

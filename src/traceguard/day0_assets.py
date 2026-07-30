@@ -4,7 +4,11 @@ from dataclasses import dataclass
 
 from datahub.sdk import DataFlow, DataJob, Dataset, MLModel, MLModelGroup
 
-from traceguard.synthetic_factory import GENERATOR_VERSION, TABLE_SCHEMAS
+from traceguard.synthetic_factory import (
+    GENERATOR_VERSION,
+    INFERENCE_ROUTE_BY_MODEL,
+    TABLE_SCHEMAS,
+)
 
 
 @dataclass(frozen=True)
@@ -86,7 +90,10 @@ def build_day0_assets() -> Day0Assets:
     decisions = dataset(
         "inspection_decisions",
         "AI inspection decisions",
-        "Per-unit PASS or DEFECT decisions emitted by quality model v1 or v2.",
+        (
+            "Per-unit PASS or DEFECT decisions. Rows contain only an opaque inference route; "
+            "the governed route-to-model mapping is stored on DataHub MLModel entities."
+        ),
         (features,),
     )
     inventory = dataset(
@@ -206,6 +213,17 @@ def build_day0_assets() -> Day0Assets:
                     "PRODUCTION" if version == "v2" else "SUPERSEDED"
                 ),
                 "traceguard.inference_job": str(run_inference.urn),
+                "traceguard.inference_route_id": INFERENCE_ROUTE_BY_MODEL[version],
+                "traceguard.deployed_from": (
+                    "2026-07-28T13:30:00Z"
+                    if version == "v2"
+                    else "2026-07-01T00:00:00Z"
+                ),
+                "traceguard.deployed_until": (
+                    "OPEN"
+                    if version == "v2"
+                    else "2026-07-28T13:30:00Z"
+                ),
             },
         )
         model_versions.append(model)

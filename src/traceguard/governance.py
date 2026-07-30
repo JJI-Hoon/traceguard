@@ -170,7 +170,7 @@ class MockMES:
             actions=tuple(receipts),
             model_rollback=(
                 "SIMULATED_V2_TO_V1"
-                if plan.incident.selector_type == "MODEL_VERSION"
+                if plan.incident.selector_type == "INFERENCE_ROUTE"
                 else "NOT_APPLICABLE"
             ),
         )

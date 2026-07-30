@@ -11,9 +11,13 @@ from typing import Any
 
 import duckdb
 
-GENERATOR_VERSION = "2.0.0"
+GENERATOR_VERSION = "2.1.0"
 CAMERA_INCIDENT_ID = "INC-CAMERA-001"
 MODEL_INCIDENT_ID = "INC-MODEL-001"
+INFERENCE_ROUTE_BY_MODEL = {
+    "v1": "route-7f3a",
+    "v2": "route-c91e",
+}
 
 # Fixture contracts are explicit so that the containment engine cannot shape its own benchmark.
 CAMERA_WINDOW_LOTS = frozenset(f"LOT-{index:03d}" for index in range(4, 19))
@@ -112,7 +116,11 @@ TABLE_SCHEMAS: dict[str, tuple[tuple[str, str, str], ...]] = {
         ("decision_id", "VARCHAR", "AI inspection decision identifier."),
         ("unit_id", "VARCHAR", "Physical unit identifier."),
         ("lot_id", "VARCHAR", "Production LOT identifier."),
-        ("model_version", "VARCHAR", "Actually trained model version used for inference."),
+        (
+            "inference_route_id",
+            "VARCHAR",
+            "Opaque inference route; the model-version mapping lives in DataHub.",
+        ),
         ("predicted_label", "VARCHAR", "PASS or DEFECT model output."),
         ("defect_probability", "DOUBLE", "Model-estimated defect probability."),
         ("decision_at", "TIMESTAMPTZ", "Decision timestamp, including backfills."),
@@ -653,6 +661,7 @@ def generate_factory_data(
         camera_exposed = lot_id in CAMERA_EXPOSED_LOTS
         model_exposed = lot_id in MODEL_EXPOSED_LOTS
         model_version = "v2" if model_exposed else "v1"
+        inference_route_id = INFERENCE_ROUTE_BY_MODEL[model_version]
         for unit_sequence in range(1, size + 1):
             unit_id = f"UNIT-{lot_index:03d}-{unit_sequence:02d}"
             units_by_lot[lot_id].append(unit_id)
@@ -748,7 +757,7 @@ def generate_factory_data(
                     f"DEC-{lot_index:03d}-{unit_sequence:02d}",
                     unit_id,
                     lot_id,
-                    model_version,
+                    inference_route_id,
                     predicted_label,
                     round(probability, 5),
                     decision_at,
@@ -844,6 +853,17 @@ def generate_factory_data(
         "shipment_item_count": len(shipment_item_rows),
         "training_example_count": len(training_rows),
         "containment_action_count": 0,
+        "ablation_context_boundary": {
+            "shared_runtime_database": True,
+            "decision_selector_column": "inference_route_id",
+            "decision_table_omits": [
+                "model_version",
+                "deployment_stage",
+                "deployment_interval",
+            ],
+            "route_to_model_mapping_location": "DataHub MLModel custom properties",
+            "opaque_route_count": len(set(INFERENCE_ROUTE_BY_MODEL.values())),
+        },
         "models": model_summaries,
         "scenarios": {
             CAMERA_INCIDENT_ID: _scenario_summary(

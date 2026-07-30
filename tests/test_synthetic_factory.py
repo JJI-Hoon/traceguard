@@ -9,6 +9,7 @@ from traceguard.synthetic_factory import (
     CAMERA_ACTIONABLE_LOTS,
     CAMERA_EXPOSED_LOTS,
     CAMERA_INCIDENT_ID,
+    INFERENCE_ROUTE_BY_MODEL,
     MODEL_ACTIONABLE_LOTS,
     MODEL_EXPOSED_LOTS,
     MODEL_INCIDENT_ID,
@@ -29,6 +30,17 @@ def test_camera_fixture_has_exonerations_and_sensor_decoys(tmp_path: Path) -> No
     assert result.summary["table_count"] == 9 == len(TABLE_SCHEMAS)
     assert result.summary["lot_count"] == 30
     assert result.summary["shipment_count"] == 5
+    assert result.summary["ablation_context_boundary"] == {
+        "shared_runtime_database": True,
+        "decision_selector_column": "inference_route_id",
+        "decision_table_omits": [
+            "model_version",
+            "deployment_stage",
+            "deployment_interval",
+        ],
+        "route_to_model_mapping_location": "DataHub MLModel custom properties",
+        "opaque_route_count": 2,
+    }
     assert camera == {
         "lineage_exposed_lot_count": 12,
         "lineage_exposed_unit_count": 47,
@@ -110,8 +122,9 @@ def test_model_fixture_requires_version_lineage_and_has_backfill(tmp_path: Path)
                 SELECT DISTINCT lot_id
                 FROM manufacturing.inspection_decisions
                 WHERE lot_id IN ('LOT-021', 'LOT-024', 'LOT-027', 'LOT-030')
-                  AND model_version = 'v1'
-                """
+                  AND inference_route_id = ?
+                """,
+                [INFERENCE_ROUTE_BY_MODEL["v1"]],
             ).fetchall()
         }
         backfill = connection.execute(
@@ -127,7 +140,7 @@ def test_model_fixture_requires_version_lineage_and_has_backfill(tmp_path: Path)
                     FROM manufacturing.production_lots
                     WHERE lot_id = 'LOT-019'
                 ) AS decided_in_window,
-                min(d.model_version)
+                min(d.inference_route_id)
             FROM manufacturing.production_lots l
             JOIN manufacturing.inspection_decisions d USING (lot_id)
             WHERE l.lot_id = 'LOT-002'
@@ -137,7 +150,7 @@ def test_model_fixture_requires_version_lineage_and_has_backfill(tmp_path: Path)
 
     assert safe_v1_decoys == {"LOT-021", "LOT-024", "LOT-027", "LOT-030"}
     assert backfill[:2] == (True, True)
-    assert backfill[2] == "v2"
+    assert backfill[2] == INFERENCE_ROUTE_BY_MODEL["v2"]
 
 
 def test_models_are_trained_artifacts_and_drive_decisions(tmp_path: Path) -> None:
@@ -161,7 +174,7 @@ def test_models_are_trained_artifacts_and_drive_decisions(tmp_path: Path) -> Non
     with duckdb.connect(str(result.database_path), read_only=True) as connection:
         row = connection.execute(
             """
-            SELECT d.model_version, d.defect_probability,
+            SELECT d.inference_route_id, d.defect_probability,
                    f.brightness_mean, f.weld_width_mm, f.edge_contrast, f.texture_score
             FROM manufacturing.inspection_decisions d
             JOIN manufacturing.inspection_features f USING (unit_id, lot_id)
@@ -169,7 +182,12 @@ def test_models_are_trained_artifacts_and_drive_decisions(tmp_path: Path) -> Non
             """
         ).fetchone()
 
-    version, stored_probability, *features = row
+    route_id, stored_probability, *features = row
+    version = next(
+        version
+        for version, candidate_route in INFERENCE_ROUTE_BY_MODEL.items()
+        if candidate_route == route_id
+    )
     payload = json.loads(
         (model_directory / f"quality_detector_{version}.json").read_text(encoding="utf-8")
     )
@@ -217,11 +235,24 @@ def test_runtime_database_excludes_benchmark_labels(tmp_path: Path) -> None:
         action_count = connection.execute(
             "SELECT count(*) FROM manufacturing.containment_actions"
         ).fetchone()[0]
+        decision_columns = {
+            row[0]
+            for row in connection.execute(
+                """
+                SELECT column_name
+                FROM information_schema.columns
+                WHERE table_schema = 'manufacturing'
+                  AND table_name = 'inspection_decisions'
+                """
+            ).fetchall()
+        }
 
     assert tables == set(TABLE_SCHEMAS)
     assert "expected_tier" not in all_columns
     assert "exposure_status" not in all_columns
     assert "exoneration_reason" not in all_columns
+    assert "model_version" not in decision_columns
+    assert "inference_route_id" in decision_columns
     assert action_count == 0
 
 
@@ -230,7 +261,7 @@ def test_generator_is_deterministic(tmp_path: Path) -> None:
     second = _generate(tmp_path / "second.duckdb")
 
     query = """
-        SELECT lot_id, unit_id, model_version, predicted_label, defect_probability
+        SELECT lot_id, unit_id, inference_route_id, predicted_label, defect_probability
         FROM manufacturing.inspection_decisions
         ORDER BY lot_id, unit_id
     """

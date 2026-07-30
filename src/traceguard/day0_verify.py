@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 from traceguard.datahub_graphql import DataHubGraphQLClient
 from traceguard.day0_assets import build_day0_assets
 from traceguard.day0_seed import CONTAINMENT_STATE_URN
+from traceguard.synthetic_factory import INFERENCE_ROUTE_BY_MODEL
 
 SCHEMA_QUERY = """
 query TraceGuardCapabilityProbe {
@@ -61,6 +62,13 @@ def verify(server: str, graphql_endpoint: str, token: str | None) -> dict[str, o
         raise RuntimeError("MLModel training lineage does not point to seeded DataJobs")
     if not set(model_properties.downstreamJobs or ()) <= expected_jobs:
         raise RuntimeError("MLModel inference lineage does not point to seeded DataJobs")
+    custom_properties = model_properties.customProperties or {}
+    if custom_properties.get("traceguard.inference_route_id") != (
+        INFERENCE_ROUTE_BY_MODEL["v2"]
+    ):
+        raise RuntimeError("Production MLModel is missing the governed inference route mapping")
+    if custom_properties.get("traceguard.deployment_stage") != "PRODUCTION":
+        raise RuntimeError("Production MLModel lifecycle metadata is missing")
 
     structured_properties = graph.get_aspect(
         assets.decision_dataset_urn,
@@ -114,6 +122,14 @@ def verify(server: str, graphql_endpoint: str, token: str | None) -> dict[str, o
         "production_model_graphql_type": model_entity["type"],
         "training_jobs": model_properties.trainingJobs or [],
         "downstream_jobs": model_properties.downstreamJobs or [],
+        "production_inference_route_id": custom_properties[
+            "traceguard.inference_route_id"
+        ],
+        "production_deployment_stage": custom_properties[
+            "traceguard.deployment_stage"
+        ],
+        "production_deployed_from": custom_properties["traceguard.deployed_from"],
+        "production_deployed_until": custom_properties["traceguard.deployed_until"],
         "containment_state": str(containment_assignment.values[0]),
         "raise_incident_available": True,
         "agent_registry_types": agent_types,

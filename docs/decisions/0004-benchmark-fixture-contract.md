@@ -23,6 +23,11 @@ The model incident exercises version lineage:
 - seven v2-exposed LOTs require action and two have clearing evidence;
 - a time-only baseline produces six false positives and misses the backfilled actionable LOT.
 
+The runtime `inspection_decisions` rows contain only an opaque `inference_route_id`. They do not
+contain `model_version`. The mapping from route to model version, production lifecycle, and
+deployment interval is governed DataHub MLModel metadata. This keeps the LLM, prompt, code, and
+DuckDB access identical while changing only the availability of DataHub context.
+
 ## Model truthfulness
 
 The generator creates 800 labeled training rows and trains two logistic-regression models with
