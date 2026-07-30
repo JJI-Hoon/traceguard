@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import uuid
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -85,7 +84,7 @@ class DataHubWritebackCoordinator:
         )
         operations.append(WritebackOperation("raiseIncident", decision_urn, "APPLIED"))
 
-        self.mcp.call(
+        self._call_mcp(
             "add_structured_properties",
             {
                 "property_values": {CONTAINMENT_STATE_URN: ["APPROVED"]},
@@ -108,7 +107,7 @@ class DataHubWritebackCoordinator:
         if plan.incident.selector_type == "INFERENCE_ROUTE":
             tag_urns.append("urn:li:tag:TRACEGUARD_QUARANTINED")
             tag_targets.append(model_urn)
-        self.mcp.call(
+        self._call_mcp(
             "add_tags",
             {"tag_urns": tag_urns, "entity_urns": tag_targets},
         )
@@ -116,7 +115,7 @@ class DataHubWritebackCoordinator:
             WritebackOperation("add_tags", ",".join(tag_targets), "APPLIED")
         )
 
-        self.mcp.call(
+        self._call_mcp(
             "add_terms",
             {
                 "term_urns": [CONTAINMENT_TERM_URN],
@@ -131,7 +130,7 @@ class DataHubWritebackCoordinator:
             )
         )
 
-        self.mcp.call(
+        self._call_mcp(
             "update_description",
             {
                 "entity_urn": containment_urn,
@@ -144,13 +143,11 @@ class DataHubWritebackCoordinator:
             WritebackOperation("update_description", containment_urn, "APPLIED")
         )
 
-        document_urn = self._document_urn(plan.incident.incident_id)
-        self.mcp.call(
+        document_result = self._call_mcp(
             "save_document",
             {
                 "document_type": "Decision",
                 "title": f"TraceGuard containment decision: {plan.incident.incident_id}",
-                "urn": document_urn,
                 "content": self._containment_description(
                     plan,
                     mes_receipt,
@@ -165,6 +162,28 @@ class DataHubWritebackCoordinator:
                 ],
             },
         )
+        if not isinstance(document_result, dict):
+            raise RuntimeError("save_document returned an invalid response")
+        document_urn = document_result.get("urn")
+        if (
+            document_result.get("success") is not True
+            or not isinstance(document_urn, str)
+            or not document_urn.startswith("urn:li:document:")
+        ):
+            message = document_result.get("message", "document was not created")
+            raise RuntimeError(f"save_document failed: {message}")
+        verified_document = self._call_mcp(
+            "get_entities",
+            {"urns": document_urn},
+        )
+        if (
+            not isinstance(verified_document, dict)
+            or verified_document.get("error")
+            or verified_document.get("urn") != document_urn
+        ):
+            raise RuntimeError(
+                f"save_document returned {document_urn}, but DataHub could not read it back"
+            )
         operations.append(WritebackOperation("save_document", document_urn, "APPLIED"))
 
         if plan.incident.selector_type == "INFERENCE_ROUTE":
@@ -212,10 +231,12 @@ class DataHubWritebackCoordinator:
         if mes_receipt.approval_id != approval.approval_id:
             raise PermissionError("MES receipt was created under a different approval")
 
-    @staticmethod
-    def _document_urn(incident_id: str) -> str:
-        identifier = uuid.uuid5(uuid.NAMESPACE_URL, f"traceguard:{incident_id}")
-        return f"urn:li:document:shared-{identifier}"
+    def _call_mcp(self, name: str, arguments: dict[str, Any]) -> Any:
+        result = self.mcp.call(name, arguments)
+        if isinstance(result, dict) and result.get("success") is False:
+            message = result.get("message", "tool reported failure")
+            raise RuntimeError(f"{name} failed: {message}")
+        return result
 
     @staticmethod
     def _containment_description(

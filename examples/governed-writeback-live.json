@@ -1,7 +1,7 @@
 {
   "incident_id": "INC-MODEL-001",
-  "datahub_incident_urn": "urn:li:incident:e9f52d06-e8d7-4827-9d50-a2977dc154a9",
-  "document_urn": "urn:li:document:shared-fa7b3221-cb0f-5f99-aade-127129e3df88",
+  "datahub_incident_urn": "urn:li:incident:1b7209a5-d78d-4a6c-9198-7f844db1b4c2",
+  "document_urn": "urn:li:document:shared-81f73762-b331-4ea3-ad98-cb5ee51f5633",
   "operations": [
     {
       "operation": "raiseIncident",
@@ -30,7 +30,7 @@
     },
     {
       "operation": "save_document",
-      "target": "urn:li:document:shared-fa7b3221-cb0f-5f99-aade-127129e3df88",
+      "target": "urn:li:document:shared-81f73762-b331-4ea3-ad98-cb5ee51f5633",
       "status": "APPLIED"
     },
     {
@@ -40,7 +40,7 @@
     },
     {
       "operation": "updateIncidentStatus",
-      "target": "urn:li:incident:e9f52d06-e8d7-4827-9d50-a2977dc154a9",
+      "target": "urn:li:incident:1b7209a5-d78d-4a6c-9198-7f844db1b4c2",
       "status": "APPLIED"
     }
   ]

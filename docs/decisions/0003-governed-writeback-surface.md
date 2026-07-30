@@ -21,12 +21,17 @@ Glossary terms, tag definitions, and structured-property definitions are created
 trusted seed step with the DataHub SDK. Runtime tools may attach those definitions but may not
 create new governance vocabulary.
 
+`save_document` creates a new shared document without supplying an update URN. TraceGuard accepts
+the mutation only when the tool returns `success: true` and a document URN, then reads that exact
+URN back through MCP `get_entities`. A failed mutation or failed read-back stops the remaining
+write-back flow and is shown as an error rather than an applied receipt.
+
 ## Human approval boundary
 
-Investigation and deterministic risk calculation are read-only. TraceGuard may write an
-investigation document and a pending-approval state, but it may not perform a simulated MES hold,
-reinspection, recall, or model rollback until a human approves the exact action plan. Rejected or
-guardrail-blocked actions are recorded without executing the operational tool.
+Investigation and deterministic risk calculation are read-only. TraceGuard does not perform a
+simulated MES hold, reinspection, recall, model rollback, or DataHub write-back until a human
+approves the exact action plan. Rejected or guardrail-blocked actions do not execute the
+operational tool.
 
 ## Rationale
 

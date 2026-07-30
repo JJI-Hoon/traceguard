@@ -37,7 +37,8 @@ Current verified artifacts:
 - `deployment-context-live.json`: live Core verification of the DataHub-only production
   model-to-inference-route mapping used by the controlled ablation.
 - `governed-writeback-live.json`: live synthetic Core receipt for the approved eight-operation
-  DataHub write-back surface. It contains no credentials or production data.
+  DataHub write-back surface. The created Decision document was read back from Core before the
+  receipt was published. It contains no credentials or production data.
 - `containment-plan-camera.json`: 12 exposed LOTs / 47 units narrowed to 7 LOTs / 28 units.
 - `containment-plan-model.json`: includes the backfilled `LOT-002` outside the production window.
 - `time-only-baseline.json`: deterministic third condition with false positives and a model-scenario

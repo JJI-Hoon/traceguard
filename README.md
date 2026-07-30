@@ -136,7 +136,8 @@ condition that does not reproduce the exact action set 5/5.
 - [Live deployment-context boundary](examples/deployment-context-live.json): the PRODUCTION MLModel
   maps to the opaque runtime inference route only through governed DataHub metadata.
 - [Live governed write-back receipt](examples/governed-writeback-live.json): the approved fixed
-  surface of five MCP mutations and three GraphQL operations.
+  surface of five MCP mutations and three GraphQL operations; the created Decision document is
+  read back before the coordinator reports success.
 - [Browser E2E smoke](examples/ui-e2e-smoke.json): both incident views, fingerprinted approval,
   Mock MES execution, and the Streamlit-triggered governed write-back path.
 - [Time-window baseline](examples/time-only-baseline.json): eight camera false positives and one

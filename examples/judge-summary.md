@@ -48,7 +48,8 @@ heuristic remains a third, deterministic reference condition.
   entity retrieval, and three-hop lineage.
 - [`deployment-context-live.json`](deployment-context-live.json): live self-hosted MLModel
   lifecycle and route-to-model mapping.
-- [`governed-writeback-live.json`](governed-writeback-live.json): live DataHub mutation receipt.
+- [`governed-writeback-live.json`](governed-writeback-live.json): live DataHub mutation receipt,
+  including a Decision document that was read back from Core before success was reported.
 - [`ui-e2e-smoke.json`](ui-e2e-smoke.json): browser-verified approval, Mock MES, and write-back flow.
 
 Measured LLM comparison files are intentionally absent until both real agent profiles complete

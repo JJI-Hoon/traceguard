@@ -32,16 +32,81 @@ def _metric_table(incident, plan):
         condition="DETERMINISTIC_ENGINE_AFTER_CONTEXT_RESOLUTION",
     )
     time_run = TimeOnlyRunner(DATABASE_PATH).run(incident)
+    engine_metrics = evaluator.evaluate(engine_run)
+    time_metrics = evaluator.evaluate(time_run)
     return [
-        asdict(evaluator.evaluate(engine_run)),
-        asdict(evaluator.evaluate(time_run)),
+        {
+            "Condition": "Resolved containment plan",
+            "Action LOT recall": f"{engine_metrics.action_lot_recall_percent:.1f}%",
+            "Precision": f"{engine_metrics.action_lot_precision_percent:.1f}%",
+            "False positives": engine_metrics.false_positive_lot_count,
+            "False negatives": engine_metrics.false_negative_lot_count,
+            "Action LOTs": engine_metrics.predicted_action_lot_count,
+        },
+        {
+            "Condition": "Timestamp heuristic",
+            "Action LOT recall": f"{time_metrics.action_lot_recall_percent:.1f}%",
+            "Precision": f"{time_metrics.action_lot_precision_percent:.1f}%",
+            "False positives": time_metrics.false_positive_lot_count,
+            "False negatives": time_metrics.false_negative_lot_count,
+            "Action LOTs": time_metrics.predicted_action_lot_count,
+        },
     ]
 
 
 def main() -> None:
     st.set_page_config(page_title="TraceGuard", page_icon="🛡️", layout="wide")
-    st.title("TraceGuard")
-    st.caption("Governed AI quality containment · synthetic factory demo")
+    st.markdown(
+        """
+        <style>
+        .block-container { padding-top: 2rem; padding-bottom: 4rem; max-width: 1500px; }
+        [data-testid="stMetric"] {
+            background: linear-gradient(145deg, #0f172a, #172554);
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 14px 16px;
+        }
+        [data-testid="stMetricLabel"], [data-testid="stMetricValue"] { color: #f8fafc; }
+        .tg-badges span {
+            display: inline-block;
+            margin: 0 8px 10px 0;
+            padding: 5px 10px;
+            border: 1px solid #3b82f6;
+            border-radius: 999px;
+            color: #bfdbfe;
+            background: #172554;
+            font-size: 0.82rem;
+        }
+        .tg-callout {
+            border-left: 5px solid #22c55e;
+            background: #052e16;
+            color: #dcfce7;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 10px 0 18px;
+        }
+        .tg-callout strong { color: #ffffff; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.title("TraceGuard — Governed AI Quality Containment")
+    st.caption(
+        "DataHub lineage turns a silent model failure into the minimum safe physical "
+        "containment plan."
+    )
+    st.markdown(
+        """
+        <div class="tg-badges">
+          <span>DataHub Core 1.6</span>
+          <span>DataHub MCP</span>
+          <span>Deterministic risk engine</span>
+          <span>Fingerprint-bound approval</span>
+          <span>Synthetic factory only</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     incident_id = st.selectbox(
         "Incident",
@@ -57,18 +122,49 @@ def main() -> None:
     plan = service.plan(incident)
     fingerprint = plan_fingerprint(plan)
 
-    columns = st.columns(5)
+    cleared_units = plan.summary.exposed_unit_count - plan.summary.action_unit_count
+    columns = st.columns(6)
     columns[0].metric("Exposed LOTs", plan.summary.exposed_lot_count)
     columns[1].metric("Action LOTs", plan.summary.action_lot_count)
-    columns[2].metric("Action units", plan.summary.action_unit_count)
-    columns[3].metric("RED recalls", plan.summary.red_lot_count)
-    columns[4].metric("AMBER reinspections", plan.summary.amber_lot_count)
+    columns[2].metric("Cleared LOTs", plan.summary.exonerated_lot_count)
+    columns[3].metric("Exposed units", plan.summary.exposed_unit_count)
+    columns[4].metric("Action units", plan.summary.action_unit_count)
+    columns[5].metric("Units cleared", cleared_units)
 
-    st.info(
-        f"Minimum safe scope: {plan.summary.action_lot_count} of "
-        f"{plan.summary.exposed_lot_count} exposed LOTs, "
-        f"{plan.summary.action_unit_count} of {plan.summary.exposed_unit_count} exposed units."
+    scenario_message = (
+        "<strong>LOT-002 caught:</strong> a delivered six-unit LOT was produced outside the "
+        "incident window but received a delayed decision through the affected production route."
+        if incident_id == "INC-MODEL-001"
+        else (
+            "<strong>Minimum safe scope:</strong> 12 exposed LOTs / 47 units become "
+            "7 action LOTs / 28 units. Five exposed LOTs are cleared by product or QMS evidence."
+        )
     )
+    st.markdown(
+        f'<div class="tg-callout">{scenario_message}</div>',
+        unsafe_allow_html=True,
+    )
+
+    st.subheader("Why DataHub changes the answer")
+    if incident_id == "INC-MODEL-001":
+        st.markdown(
+            "Factory decisions contain only an opaque `inference_route_id`. DataHub MLModel "
+            "metadata supplies the governed mapping from **PRODUCTION v2** to that route; the "
+            "tables-only condition receives no model-version or deployment mapping."
+        )
+        st.code(
+            "MLModel v2 [PRODUCTION] → route-c91e → decisions → LOT-002 → SHIP-001 [DELIVERED]",
+            language=None,
+        )
+    else:
+        st.markdown(
+            "DataHub lineage identifies the camera and calibration path. Three LOTs produced in "
+            "the same time window used another camera and are excluded before containment."
+        )
+        st.code(
+            "CAM-WELD-01 + CAL-DRIFT-2026-07-28 → observations → features → decisions → LOTs",
+            language=None,
+        )
 
     actionable = [
         asdict(decision)
@@ -78,7 +174,7 @@ def main() -> None:
     st.subheader("Exposure and containment evidence")
     st.dataframe(
         actionable,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         column_order=(
             "lot_id",
@@ -93,9 +189,10 @@ def main() -> None:
     )
 
     st.subheader("Benchmark evidence")
-    st.dataframe(_metric_table(incident, plan), use_container_width=True, hide_index=True)
+    st.dataframe(_metric_table(incident, plan), width="stretch", hide_index=True)
     st.caption(
-        "The final three-condition table is generated only by measured LLM runs. "
+        "This table validates the deterministic plan and timestamp baseline. "
+        "The final three-condition agent table is generated only by measured LLM runs. "
         "Scripted test backends are marked TEST_ONLY and are never published as benchmark evidence."
     )
 
@@ -103,7 +200,11 @@ def main() -> None:
     st.code(fingerprint, language=None)
     approval_result_key = f"approval-result-{incident_id}"
     with st.form(f"approval-form-{incident_id}"):
-        approver = st.text_input("Approver", placeholder="judge@example.test")
+        approver = st.text_input(
+            "Approver",
+            value="reviewer@traceguard.demo",
+            help="Synthetic demo identity; no real account is used.",
+        )
         decision = st.radio("Decision", ("APPROVED", "REJECTED"), horizontal=True)
         submitted = st.form_submit_button("Record decision")
     if submitted:
