@@ -100,10 +100,13 @@ uv run python -m traceguard.stability \
 uv run python -m traceguard.stability \
   --profile TABLES_ONLY \
   --output examples/stability-tables-only.json
+
+uv run python -m traceguard.benchmark_report
 ```
 
 The code marks scripted or fake backends `TEST_ONLY`; those results must not be presented as
-measured benchmark evidence.
+measured benchmark evidence. The report command also refuses non-measured evidence or any agent
+condition that does not reproduce the exact action set 5/5.
 
 ## Public evidence
 

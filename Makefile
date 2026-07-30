@@ -1,4 +1,4 @@
-.PHONY: sync data core seed verify test setup-demo demo app mes baseline
+.PHONY: sync data core seed verify test setup-demo demo app mes baseline measured-report
 
 sync:
 	uv sync --dev
@@ -27,6 +27,9 @@ demo: setup-demo
 
 baseline:
 	uv run python -m traceguard.benchmark
+
+measured-report:
+	uv run python -m traceguard.benchmark_report
 
 app:
 	uv run streamlit run src/traceguard/streamlit_app.py
