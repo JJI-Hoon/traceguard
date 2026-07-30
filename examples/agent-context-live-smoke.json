@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "verified_at": "2026-07-30T15:37:00+09:00",
+  "environment": {
+    "datahub_core": "1.6.0",
+    "mcp_server_datahub": "0.6.0"
+  },
+  "checks": {
+    "search": {
+      "status": "PASS",
+      "query": "/q inspection_decisions",
+      "result_type": "object",
+      "result_keys": [
+        "count",
+        "facets",
+        "searchResults",
+        "start",
+        "total"
+      ]
+    },
+    "get_entities": {
+      "status": "PASS",
+      "urn": "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v2,PROD)",
+      "result_type": "array",
+      "entity_count": 1
+    },
+    "get_lineage": {
+      "status": "PASS",
+      "urn": "urn:li:dataset:(urn:li:dataPlatform:duckdb,manufacturing.inspection_decisions,PROD)",
+      "direction": "UPSTREAM",
+      "max_hops": 3,
+      "result_type": "object",
+      "upstream_total": 11
+    }
+  },
+  "notes": [
+    "This is a read-only Core and MCP transport smoke test, not an LLM benchmark result.",
+    "FastMCP results are normalized to their structured data payload before entering model context."
+  ]
+}

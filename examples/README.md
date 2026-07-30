@@ -12,6 +12,8 @@ Current verified artifacts:
 - `day0-capability-verification.json`: live Core, MCP, GraphQL, and ML-lineage gate results.
 - `synthetic-data-summary.json`: bounded counts and scenario metrics produced by the generator.
 - `incident-ground-truth.json`: benchmark-only expected containment tiers for both incidents.
+- `agent-context-live-smoke.json`: read-only live Core/MCP verification for search, entities, and
+  three-hop upstream lineage. It is not an LLM benchmark result.
 - `containment-plan-camera.json`: 12 exposed LOTs / 47 units narrowed to 7 LOTs / 28 units.
 - `containment-plan-model.json`: includes the backfilled `LOT-002` outside the production window.
 - `time-only-baseline.json`: deterministic third condition with false positives and a model-scenario

@@ -10,6 +10,7 @@ from traceguard.agent import (
     ReadOnlyDuckDBTools,
     ToolCall,
     build_tool_profile,
+    normalize_mcp_result,
 )
 from traceguard.benchmark import BenchmarkEvaluator
 from traceguard.containment import CAMERA_INCIDENT, MODEL_INCIDENT
@@ -49,6 +50,26 @@ class ScriptedBackend:
         )
 
 
+class FakeTextContent:
+    def __init__(self, text: str):
+        self.text = text
+
+
+class FakeMCPResult:
+    def __init__(
+        self,
+        *,
+        data=None,
+        structured_content=None,
+        content=None,
+        is_error: bool = False,
+    ):
+        self.data = data
+        self.structured_content = structured_content
+        self.content = content
+        self.is_error = is_error
+
+
 def _submission(incident):
     return ToolCall(
         call_id="submit",
@@ -74,8 +95,7 @@ def test_profiles_share_table_access_and_only_datahub_profile_adds_catalog(tmp_p
         )
     }
     tables_only = {
-        tool.name
-        for tool in build_tool_profile("TABLES_ONLY", database_path=database_path)
+        tool.name for tool in build_tool_profile("TABLES_ONLY", database_path=database_path)
     }
 
     assert tables_only == {
@@ -97,8 +117,35 @@ def test_readonly_sql_guard_rejects_mutation_and_multiple_statements(tmp_path: P
     with pytest.raises(ValueError, match="Only SELECT"):
         tools.query_readonly({"sql": "DELETE FROM manufacturing.production_lots"})
     with pytest.raises(ValueError, match="one SQL statement"):
-        tools.query_readonly(
-            {"sql": "SELECT * FROM manufacturing.production_lots; DROP TABLE x"}
+        tools.query_readonly({"sql": "SELECT * FROM manufacturing.production_lots; DROP TABLE x"})
+
+
+def test_mcp_result_normalization_prefers_data_and_parses_text_json():
+    payload = {"searchResults": [{"urn": "urn:li:dataset:test"}]}
+
+    assert (
+        normalize_mcp_result(
+            FakeMCPResult(
+                data=payload,
+                structured_content={"wrapped": payload},
+                content=[FakeTextContent(json.dumps(payload))],
+            )
+        )
+        == payload
+    )
+    assert (
+        normalize_mcp_result(FakeMCPResult(content=[FakeTextContent(json.dumps(payload))]))
+        == payload
+    )
+
+
+def test_mcp_result_normalization_raises_tool_errors():
+    with pytest.raises(RuntimeError, match="catalog unavailable"):
+        normalize_mcp_result(
+            FakeMCPResult(
+                content=[FakeTextContent("catalog unavailable")],
+                is_error=True,
+            )
         )
 
 

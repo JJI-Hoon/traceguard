@@ -201,6 +201,38 @@ class CatalogGateway(Protocol):
     def call(self, name: str, arguments: dict[str, Any]) -> Any: ...
 
 
+def normalize_mcp_result(result: Any) -> Any:
+    """Return the tool payload instead of a verbose FastMCP result representation."""
+    is_error = bool(getattr(result, "is_error", False))
+    data = getattr(result, "data", None)
+    structured = getattr(result, "structured_content", None)
+    content = getattr(result, "content", None)
+
+    if is_error:
+        error_text = "DataHub MCP tool returned an error"
+        if content:
+            texts = [item.text for item in content if isinstance(getattr(item, "text", None), str)]
+            if texts:
+                error_text = "\n".join(texts)
+        raise RuntimeError(error_text)
+    if data is not None:
+        return data
+    if structured is not None:
+        return structured
+    if content:
+        texts = [item.text for item in content if isinstance(getattr(item, "text", None), str)]
+        if len(texts) == 1:
+            try:
+                return json.loads(texts[0])
+            except json.JSONDecodeError:
+                return texts[0]
+        if texts:
+            return texts
+    if hasattr(result, "model_dump"):
+        return result.model_dump(mode="json", exclude_none=True)
+    return str(result)
+
+
 class DataHubMCPGateway:
     """Synchronous adapter around the public OSS DataHub MCP server."""
 
@@ -223,12 +255,8 @@ class DataHubMCPGateway:
 
         server_env = {
             "DATAHUB_GMS_URL": self.server,
-            "TOOLS_IS_MUTATION_ENABLED": (
-                "true" if self.mutation_enabled else "false"
-            ),
-            "SAVE_DOCUMENT_TOOL_ENABLED": (
-                "true" if self.mutation_enabled else "false"
-            ),
+            "TOOLS_IS_MUTATION_ENABLED": ("true" if self.mutation_enabled else "false"),
+            "SAVE_DOCUMENT_TOOL_ENABLED": ("true" if self.mutation_enabled else "false"),
             "SAVE_DOCUMENT_PARENT_TITLE": "TraceGuard",
             "SAVE_DOCUMENT_ORGANIZE_BY_USER": "false",
             "SAVE_DOCUMENT_RESTRICT_UPDATES": "true",
@@ -247,9 +275,7 @@ class DataHubMCPGateway:
         }
         async with Client(config, timeout=60) as client:
             result = await client.call_tool(name, arguments)
-        if hasattr(result, "model_dump"):
-            return result.model_dump(mode="json", exclude_none=True)
-        return str(result)
+        return normalize_mcp_result(result)
 
 
 def _object_schema(
@@ -525,8 +551,10 @@ class InvestigationAgent:
             raise ValueError("selector_value must not be empty")
         if selector_type == "CAMERA_CALIBRATION" and selector_value.count("|") != 1:
             raise ValueError("Camera selector_value must be camera_id|calibration_id")
-        if not isinstance(evidence, list) or not evidence or not all(
-            isinstance(item, str) and item.strip() for item in evidence
+        if (
+            not isinstance(evidence, list)
+            or not evidence
+            or not all(isinstance(item, str) and item.strip() for item in evidence)
         ):
             raise ValueError("evidence must contain at least one non-empty string")
         if not summary:
