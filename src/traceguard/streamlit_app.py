@@ -53,6 +53,24 @@ def _clear_downstream_state(incident_id: str) -> None:
         st.session_state.pop(f"{prefix}-{incident_id}", None)
 
 
+def _render_live_agent_error(exc: Exception) -> None:
+    message = str(exc)
+    if "insufficient_quota" in message or "current quota" in message:
+        st.error(
+            "OpenAI API credit is unavailable. The API key was accepted, but its organization "
+            "has no usable credit or the project/organization spend limit is zero."
+        )
+        st.markdown(
+            "Add prepaid credit in [OpenAI API Billing]"
+            "(https://platform.openai.com/settings/organization/billing), confirm that "
+            "**Credit remaining is greater than $0.00**, and check both organization and "
+            "project spend limits before retrying. A ChatGPT subscription does not include "
+            "API credit."
+        )
+        return
+    st.error(f"Live investigation failed: {message}")
+
+
 def _investigate(base_incident: IncidentSpec) -> tuple[IncidentSpec, AgentExecution | None]:
     live_available = bool(os.getenv("OPENAI_API_KEY"))
     options = ["LIVE_AGENT", "RECORDED_EVIDENCE_REPLAY"] if live_available else [
@@ -93,7 +111,7 @@ def _investigate(base_incident: IncidentSpec) -> tuple[IncidentSpec, AgentExecut
                 st.session_state[execution_key] = execution
             except Exception as exc:
                 st.session_state.pop(execution_key, None)
-                st.error(f"Live investigation failed: {exc}")
+                _render_live_agent_error(exc)
 
     execution = st.session_state.get(execution_key)
     if execution is None:
