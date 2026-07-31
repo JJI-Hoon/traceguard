@@ -61,7 +61,7 @@ published too: DataHub supplies authoritative model identity, not an impossible-
   including a Decision document that was read back from Core before success was reported.
 - [`ui-e2e-smoke.json`](ui-e2e-smoke.json): browser-verified approval, Mock MES, and write-back flow.
 - [`non-windows-clean-clone.json`](non-windows-clean-clone.json): fresh Debian/Python 3.11 clone
-  with 46 tests, Ruff, fixture regeneration, baseline generation, and bash syntax all passing.
+  with 55 tests, Ruff, fixture regeneration, baseline generation, and bash syntax all passing.
 
 Measured LLM comparison files are intentionally absent until the real agent profiles run. Every
 completed run will be reported; exact 5/5 DataHub accuracy and stable selectors/action sets gate

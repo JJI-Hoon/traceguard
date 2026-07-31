@@ -148,7 +148,7 @@ gate strong comparative wording only; they never remove rows.
 - [Browser E2E smoke](examples/ui-e2e-smoke.json): both incident views, fingerprinted approval,
   Mock MES execution, and the Streamlit-triggered governed write-back path.
 - [Non-Windows clean clone](examples/non-windows-clean-clone.json): a fresh public clone on
-  Debian/Python 3.11 regenerated the fixture and passed 46 tests, Ruff, the baseline, and the
+  Debian/Python 3.11 regenerated the fixture and passed 55 tests, Ruff, the baseline, and the
   bash entrypoint syntax check.
 - [Time-window baseline](examples/time-only-baseline.json): eight camera false positives and one
   model-incident false negative.

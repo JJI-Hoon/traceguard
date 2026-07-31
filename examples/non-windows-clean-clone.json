@@ -1,8 +1,8 @@
 {
-  "run_at_utc": "2026-07-31T00:38:00Z",
+  "run_at_utc": "2026-07-31T09:08:04Z",
   "source": {
     "repository": "https://github.com/JJI-Hoon/traceguard",
-    "commit": "75ff28bdffedbd03d8007758af6234abaa4d63f5",
+    "commit": "7e402b2ee7430c012580599adb14d489d97f70b5",
     "clone": "fresh shallow public clone"
   },
   "environment": {
@@ -10,6 +10,7 @@
     "container_digest": "sha256:b18992999dbe963a45a8a4da40ac2b1975be1a776d939d098c647482bcad5cba",
     "os_family": "Debian Linux",
     "python": "3.11.15",
+    "uv": "0.12.0",
     "host_state_reused": false
   },
   "checks": {
@@ -17,7 +18,7 @@
     "deterministic_fixture_regeneration": "PASS",
     "pytest": {
       "result": "PASS",
-      "passed": 46
+      "passed": 55
     },
     "ruff": "PASS",
     "deterministic_baseline": {

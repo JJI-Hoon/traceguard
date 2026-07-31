@@ -56,7 +56,7 @@ Current verified artifacts:
 - `ui-e2e-smoke.json`: browser-verified Streamlit path across both incident views, human
   approval, Mock MES execution, and governed DataHub write-back.
 - `non-windows-clean-clone.json`: fresh Debian/Python 3.11 public-clone verification for
-  dependency installation, fixture regeneration, 46 tests, Ruff, baseline generation, and the
+  dependency installation, fixture regeneration, 55 tests, Ruff, baseline generation, and the
   bash entrypoint. Nested DataHub Core startup is explicitly out of scope for this receipt.
 
 The benchmark truth file is intentionally not stored in the runtime DuckDB database. Agent and
