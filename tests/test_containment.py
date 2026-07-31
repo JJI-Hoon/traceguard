@@ -41,15 +41,16 @@ def test_camera_plan_narrows_exposure_to_minimum_safe_action(tmp_path: Path) -> 
 def test_model_plan_includes_backfilled_lot_outside_time_window(tmp_path: Path) -> None:
     plan = _engine(tmp_path).plan(MODEL_INCIDENT)
 
-    assert plan.summary.exposed_lot_count == 9
-    assert plan.summary.exposed_unit_count == 54
+    assert plan.summary.exposed_lot_count == 15
+    assert plan.summary.exposed_unit_count == 77
     assert plan.summary.action_lot_count == 7
     assert plan.summary.action_unit_count == 42
     assert plan.summary.red_lot_count == 2
     assert plan.summary.red_unit_count == 12
     assert plan.summary.amber_lot_count == 5
     assert plan.summary.amber_unit_count == 30
-    assert plan.summary.exonerated_lot_count == 2
+    assert plan.summary.exonerated_lot_count == 8
+    assert plan.summary.exonerated_unit_count == 35
 
     decisions = {decision.lot_id: decision for decision in plan.decisions}
     assert decisions["LOT-002"].risk_tier == "RED"

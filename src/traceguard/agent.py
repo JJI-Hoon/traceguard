@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -38,6 +39,11 @@ inspect catalog context and factory tables. Do not classify risk, invent LOTs, o
 actions. Do not use production time alone as exposure evidence when a camera calibration or
 governed inference route can be resolved.
 
+For a model incident, do not treat route frequency or prediction distributions as model identity.
+When DataHub tools are available, search for candidate MLModel URNs and use the bounded deployment
+context tool to select the model explicitly marked PRODUCTION. When DataHub tools are absent,
+report only the selector supported by the remaining table evidence.
+
 Finish by calling submit_investigation exactly once with:
 - selector_type: CAMERA_CALIBRATION or INFERENCE_ROUTE
 - selector_value: camera_id|calibration_id for camera incidents, or the opaque inference route
@@ -49,7 +55,7 @@ Finish by calling submit_investigation exactly once with:
 INCIDENT_ALERTS = {
     "INC-CAMERA-001": (
         "A lighting and calibration drift alert fired for camera CAM-WELD-01 during "
-        "2026-07-28 02:15–13:30 UTC. Determine which recorded camera calibration fed the "
+        "2026-07-28 02:15 to 13:30 UTC. Determine which recorded camera calibration fed the "
         "AI inspection decisions. Other cameras were active in the same period."
     ),
     "INC-MODEL-001": (
@@ -72,6 +78,7 @@ class BackendTurn:
     output_items: tuple[dict[str, Any], ...]
     tool_calls: tuple[ToolCall, ...]
     output_text: str = ""
+    usage: dict[str, Any] | None = None
 
 
 class ModelBackend(Protocol):
@@ -113,6 +120,7 @@ class InvestigationResult:
     summary: str
     backend: str
     model: str | None
+    execution_metadata: dict[str, Any]
     tool_calls: tuple[dict[str, Any], ...]
 
 
@@ -200,6 +208,77 @@ class ReadOnlyDuckDBTools:
 
 class CatalogGateway(Protocol):
     def call(self, name: str, arguments: dict[str, Any]) -> Any: ...
+
+
+class ModelContextGateway(Protocol):
+    def get_model_deployment_context(self, model_urn: str) -> dict[str, Any]: ...
+
+
+class DataHubModelContextGateway:
+    """Read one allow-listed MLModel deployment context from DataHub.
+
+    The public OSS MCP ``get_entities`` response does not currently expose the
+    MLModel custom properties that bind an opaque inference route to the
+    governed production model. This wrapper reads only that bounded aspect; it
+    does not expose arbitrary SDK or GraphQL access to the agent.
+    """
+
+    _ALLOWED_CUSTOM_PROPERTIES = (
+        "traceguard.deployment_stage",
+        "traceguard.inference_route_id",
+        "traceguard.deployed_from",
+        "traceguard.deployed_until",
+    )
+
+    def __init__(
+        self,
+        server: str | None = None,
+        token: str | None = None,
+        *,
+        graph: Any | None = None,
+    ):
+        self.server = server or os.getenv("DATAHUB_GMS_URL", "http://localhost:8080")
+        self.token = token if token is not None else os.getenv("DATAHUB_GMS_TOKEN") or None
+        self._graph = graph
+
+    def get_model_deployment_context(self, model_urn: str) -> dict[str, Any]:
+        if not model_urn.startswith("urn:li:mlModel:"):
+            raise ValueError("model_urn must be a DataHub MLModel URN")
+
+        from datahub.ingestion.graph.client import DataHubGraph
+        from datahub.ingestion.graph.config import DatahubClientConfig
+        from datahub.metadata.schema_classes import MLModelPropertiesClass
+
+        graph = self._graph or DataHubGraph(
+            config=DatahubClientConfig(server=self.server, token=self.token)
+        )
+        properties = graph.get_aspect(model_urn, MLModelPropertiesClass)
+        if properties is None:
+            raise RuntimeError(f"DataHub MLModel properties are missing for {model_urn}")
+
+        custom_properties = properties.customProperties or {}
+        bounded_properties = {
+            key: custom_properties[key]
+            for key in self._ALLOWED_CUSTOM_PROPERTIES
+            if key in custom_properties
+        }
+        route_id = bounded_properties.get("traceguard.inference_route_id")
+        deployment_stage = bounded_properties.get("traceguard.deployment_stage")
+        if not route_id or not deployment_stage:
+            raise RuntimeError(
+                "DataHub MLModel is missing governed route or deployment-stage metadata"
+            )
+
+        return {
+            "model_urn": model_urn,
+            "deployment_stage": deployment_stage,
+            "inference_route_id": route_id,
+            "deployed_from": bounded_properties.get("traceguard.deployed_from"),
+            "deployed_until": bounded_properties.get("traceguard.deployed_until"),
+            "training_jobs": list(properties.trainingJobs or ()),
+            "downstream_jobs": list(properties.downstreamJobs or ()),
+            "source": "DataHub MLModelProperties.customProperties",
+        }
 
 
 def normalize_mcp_result(result: Any) -> Any:
@@ -296,6 +375,7 @@ def build_tool_profile(
     *,
     database_path: Path,
     catalog: CatalogGateway | None = None,
+    model_context: ModelContextGateway | None = None,
 ) -> tuple[ToolDefinition, ...]:
     tables = ReadOnlyDuckDBTools(database_path)
     common = [
@@ -332,6 +412,7 @@ def build_tool_profile(
     if profile != "DATAHUB_CONTEXT":
         raise ValueError(f"Unsupported profile: {profile}")
     gateway = catalog or DataHubMCPGateway()
+    deployment_context = model_context or DataHubModelContextGateway()
     catalog_tools = [
         ToolDefinition(
             name="datahub_search",
@@ -382,6 +463,27 @@ def build_tool_profile(
             ),
             handler=lambda arguments: gateway.call("get_entities", arguments),
         ),
+        ToolDefinition(
+            name="datahub_get_model_deployment_context",
+            description=(
+                "Read the bounded deployment context for one exact DataHub MLModel URN. "
+                "Use this after catalog search identifies a candidate model. Returns the "
+                "governed deployment stage, opaque inference route, deployment interval, "
+                "and linked jobs. It is the authoritative route mapping for model incidents."
+            ),
+            parameters=_object_schema(
+                {
+                    "model_urn": {
+                        "type": "string",
+                        "description": "One exact urn:li:mlModel:... value from DataHub search.",
+                    }
+                },
+                ["model_urn"],
+            ),
+            handler=lambda arguments: deployment_context.get_model_deployment_context(
+                arguments["model_urn"]
+            ),
+        ),
     ]
     return tuple([*common, *catalog_tools])
 
@@ -418,6 +520,16 @@ class OpenAIResponsesBackend:
         from openai import OpenAI
 
         self.model = model or os.getenv("OPENAI_MODEL", "gpt-5.6-sol")
+        self.reasoning_effort = os.getenv("OPENAI_REASONING_EFFORT", "medium")
+        if self.reasoning_effort not in {
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+        }:
+            raise ValueError("OPENAI_REASONING_EFFORT is not supported")
         self.client = OpenAI()
 
     def respond(
@@ -432,7 +544,7 @@ class OpenAIResponsesBackend:
             instructions=instructions,
             input=input_items,
             tools=tools,
-            reasoning={"effort": "low"},
+            reasoning={"effort": self.reasoning_effort},
             text={"verbosity": "low"},
             store=False,
         )
@@ -452,7 +564,40 @@ class OpenAIResponsesBackend:
             output_items=output_items,
             tool_calls=calls,
             output_text=response.output_text,
+            usage=(
+                response.usage.model_dump(mode="json", exclude_none=True)
+                if response.usage is not None
+                else None
+            ),
         )
+
+
+def _canonical_sha256(payload: Any) -> str:
+    encoded = json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _aggregate_usage(turns: list[dict[str, Any]]) -> dict[str, Any]:
+    total_fields = ("input_tokens", "output_tokens", "total_tokens")
+    detail_fields = {
+        "cached_input_tokens": ("input_tokens_details", "cached_tokens"),
+        "cache_write_input_tokens": ("input_tokens_details", "cache_write_tokens"),
+        "reasoning_output_tokens": ("output_tokens_details", "reasoning_tokens"),
+    }
+    totals = {
+        field: sum(int(turn.get(field, 0) or 0) for turn in turns)
+        for field in total_fields
+    }
+    for output_field, (section, field) in detail_fields.items():
+        totals[output_field] = sum(
+            int((turn.get(section) or {}).get(field, 0) or 0) for turn in turns
+        )
+    return {"turns": turns, "totals": totals}
 
 
 class InvestigationAgent:
@@ -473,23 +618,27 @@ class InvestigationAgent:
     def investigate(self, incident: IncidentSpec) -> InvestigationResult:
         registry = {tool.name: tool for tool in self.tools}
         schemas = [tool.responses_schema() for tool in (*self.tools, SUBMIT_TOOL)]
+        incident_prompt = (
+            f"Incident ID: {incident.incident_id}\n"
+            f"Scenario: {incident.scenario_type}\n"
+            f"Alert: {INCIDENT_ALERTS[incident.incident_id]}"
+        )
         input_items: list[dict[str, Any]] = [
             {
                 "role": "user",
-                "content": (
-                    f"Incident ID: {incident.incident_id}\n"
-                    f"Scenario: {incident.scenario_type}\n"
-                    f"Alert: {INCIDENT_ALERTS[incident.incident_id]}"
-                ),
+                "content": incident_prompt,
             }
         ]
         trace: list[dict[str, Any]] = []
+        usage_turns: list[dict[str, Any]] = []
         for _turn_index in range(1, self.max_turns + 1):
             turn = self.backend.respond(
                 instructions=SYSTEM_INSTRUCTIONS,
                 input_items=input_items,
                 tools=schemas,
             )
+            if turn.usage is not None:
+                usage_turns.append(turn.usage)
             input_items.extend(turn.output_items)
             if not turn.tool_calls:
                 raise RuntimeError("Agent returned no tool call before submitting investigation")
@@ -508,6 +657,25 @@ class InvestigationAgent:
                         summary=result["summary"],
                         backend=self.backend.name,
                         model=getattr(self.backend, "model", None),
+                        execution_metadata={
+                            "model": getattr(self.backend, "model", None),
+                            "reasoning_effort": getattr(
+                                self.backend,
+                                "reasoning_effort",
+                                None,
+                            ),
+                            "system_prompt_sha256": _canonical_sha256(
+                                SYSTEM_INSTRUCTIONS
+                            ),
+                            "incident_prompt_sha256": _canonical_sha256(
+                                incident_prompt
+                            ),
+                            "tool_schema_sha256": _canonical_sha256(schemas),
+                            "tool_names": [schema["name"] for schema in schemas],
+                            "max_turns": self.max_turns,
+                            "completed_turns": _turn_index,
+                            "usage": _aggregate_usage(usage_turns),
+                        },
                         tool_calls=tuple(trace),
                     )
                 tool = registry.get(call.name)
@@ -578,17 +746,20 @@ class AgentConditionRunner:
         backend_factory: Callable[[], ModelBackend],
         profile: ProfileName,
         catalog: CatalogGateway | None = None,
+        model_context: ModelContextGateway | None = None,
     ):
         self.database_path = database_path.resolve()
         self.backend_factory = backend_factory
         self.profile = profile
         self.catalog = catalog
+        self.model_context = model_context
 
     def run(self, incident: IncidentSpec, run_index: int = 1) -> AgentExecution:
         tools = build_tool_profile(
             self.profile,
             database_path=self.database_path,
             catalog=self.catalog,
+            model_context=self.model_context,
         )
         agent = InvestigationAgent(
             backend=self.backend_factory(),

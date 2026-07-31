@@ -26,6 +26,7 @@ class StabilityRun:
     tool_calls: tuple[dict[str, Any], ...]
     action_lot_ids: tuple[str, ...]
     metrics: BenchmarkMetrics
+    execution_metadata: dict[str, Any]
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,9 @@ class StabilityGate:
     action_sets_stable: bool
     selectors_stable: bool
     all_runs_exact_against_truth: bool
-    passed: bool
+    exact_run_count: int
+    stability_passed: bool
+    strong_claim_eligible: bool
     evidence_status: str
     runs: tuple[StabilityRun, ...]
 
@@ -74,6 +77,7 @@ def run_stability_gate(
                 tool_calls=execution.investigation.tool_calls,
                 action_lot_ids=action_set,
                 metrics=evaluator.evaluate(execution.condition_run),
+                execution_metadata=execution.investigation.execution_metadata,
             )
         )
 
@@ -84,6 +88,7 @@ def run_stability_gate(
     action_sets_stable = len(unique_action_sets) == 1
     selectors_stable = len(unique_selectors) == 1
     all_exact = all(run.metrics.exact_action_set_match for run in runs)
+    exact_run_count = sum(run.metrics.exact_action_set_match for run in runs)
     backend = executions[0].investigation.backend
     model = executions[0].investigation.model
     test_only = backend.startswith(("SCRIPTED", "FAKE", "TEST"))
@@ -100,7 +105,11 @@ def run_stability_gate(
         action_sets_stable=action_sets_stable,
         selectors_stable=selectors_stable,
         all_runs_exact_against_truth=all_exact,
-        passed=action_sets_stable and selectors_stable and all_exact,
+        exact_run_count=exact_run_count,
+        stability_passed=action_sets_stable and selectors_stable,
+        strong_claim_eligible=(
+            not test_only and action_sets_stable and selectors_stable and all_exact
+        ),
         evidence_status="TEST_ONLY" if test_only else "MEASURED",
         runs=tuple(runs),
     )
@@ -108,13 +117,23 @@ def run_stability_gate(
 
 def write_stability_report(gates: list[StabilityGate], output_path: Path) -> None:
     payload = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "evidence_status": (
             "MEASURED"
             if gates and all(gate.evidence_status == "MEASURED" for gate in gates)
             else "TEST_ONLY"
         ),
-        "all_gates_passed": bool(gates) and all(gate.passed for gate in gates),
+        "reporting_policy": (
+            "All completed runs are reported. Accuracy and stability affect claims, "
+            "never row inclusion."
+        ),
+        "all_stability_gates_passed": bool(gates)
+        and all(gate.stability_passed for gate in gates),
+        "all_accuracy_checks_passed": bool(gates)
+        and all(gate.all_runs_exact_against_truth for gate in gates),
+        "strong_claim_eligible": bool(gates)
+        and all(gate.strong_claim_eligible for gate in gates)
+        and all(gate.evidence_status == "MEASURED" for gate in gates),
         "gates": [asdict(gate) for gate in gates],
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -160,8 +179,6 @@ def main() -> None:
     ]
     write_stability_report(gates, args.output)
     print(json.dumps([asdict(gate) for gate in gates], indent=2))
-    if not all(gate.passed for gate in gates):
-        raise SystemExit("One or more stability gates failed")
 
 
 if __name__ == "__main__":

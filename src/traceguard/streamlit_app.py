@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
+import html
 import os
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
 import streamlit as st
+from dotenv import load_dotenv
 
+from traceguard.agent import AgentConditionRunner, AgentExecution, OpenAIResponsesBackend
 from traceguard.benchmark import BenchmarkEvaluator, TimeOnlyRunner, run_from_containment_plan
-from traceguard.containment import INCIDENTS
+from traceguard.containment import INCIDENTS, IncidentSpec
 from traceguard.governance import GovernedContainmentService, plan_fingerprint
 from traceguard.writeback import DataHubWritebackCoordinator
+
+load_dotenv()
 
 DATABASE_PATH = Path(os.getenv("TRACEGUARD_DATABASE", "work/traceguard.duckdb"))
 GROUND_TRUTH_PATH = Path(
@@ -23,6 +29,101 @@ def _service() -> GovernedContainmentService:
     if "governed_service" not in st.session_state:
         st.session_state.governed_service = GovernedContainmentService(DATABASE_PATH)
     return st.session_state.governed_service
+
+
+def _resolved_incident(execution: AgentExecution, base: IncidentSpec) -> IncidentSpec:
+    investigation = execution.investigation
+    return IncidentSpec(
+        incident_id=base.incident_id,
+        scenario_type=base.scenario_type,
+        selector_type=investigation.selector_type,
+        selector_value=investigation.selector_value,
+        time_window_start=base.time_window_start,
+        time_window_end=base.time_window_end,
+    )
+
+
+def _clear_downstream_state(incident_id: str) -> None:
+    for prefix in (
+        "approval-result",
+        "mes",
+        "writeback",
+        "writeback-confirm",
+    ):
+        st.session_state.pop(f"{prefix}-{incident_id}", None)
+
+
+def _investigate(base_incident: IncidentSpec) -> tuple[IncidentSpec, AgentExecution | None]:
+    live_available = bool(os.getenv("OPENAI_API_KEY"))
+    options = ["LIVE_AGENT", "RECORDED_EVIDENCE_REPLAY"] if live_available else [
+        "RECORDED_EVIDENCE_REPLAY"
+    ]
+    mode = st.selectbox(
+        "Investigation source",
+        options=options,
+        format_func=lambda value: (
+            "Live LLM agent — DataHub context"
+            if value == "LIVE_AGENT"
+            else "Recorded evidence replay — no LLM claim"
+        ),
+        help=(
+            "Live mode resolves the selector with the read-only agent. Replay mode keeps the "
+            "demo usable without an API key and is explicitly excluded from measured evidence."
+        ),
+    )
+    execution_key = f"agent-execution-{base_incident.incident_id}"
+
+    if mode == "RECORDED_EVIDENCE_REPLAY":
+        st.info(
+            "RECORDED EVIDENCE REPLAY — the selector comes from the published synthetic fixture. "
+            "This path demonstrates deterministic containment and governance; it is not reported "
+            "as an LLM Agent benchmark result."
+        )
+        return base_incident, None
+
+    if st.button("Run live governed investigation", type="primary"):
+        _clear_downstream_state(base_incident.incident_id)
+        with st.spinner("Agent is resolving the affected DataHub path…"):
+            try:
+                execution = AgentConditionRunner(
+                    database_path=DATABASE_PATH,
+                    backend_factory=OpenAIResponsesBackend,
+                    profile="DATAHUB_CONTEXT",
+                ).run(base_incident)
+                st.session_state[execution_key] = execution
+            except Exception as exc:
+                st.session_state.pop(execution_key, None)
+                st.error(f"Live investigation failed: {exc}")
+
+    execution = st.session_state.get(execution_key)
+    if execution is None:
+        st.warning(
+            "Run the live investigation before reviewing a containment plan. No fixed selector "
+            "is used in this mode."
+        )
+        st.stop()
+
+    investigation = execution.investigation
+    st.success(
+        f"Live agent resolved {investigation.selector_type} = "
+        f"{investigation.selector_value}"
+    )
+    st.caption(
+        f"Backend: {investigation.backend} · Model: {investigation.model or 'unknown'} · "
+        f"Tool calls: {len(investigation.tool_calls) - 1}"
+    )
+    with st.expander("Inspect live Agent evidence and tool trace"):
+        st.json(
+            {
+                "selector_type": investigation.selector_type,
+                "selector_value": investigation.selector_value,
+                "evidence": investigation.evidence,
+                "summary": investigation.summary,
+                "execution_metadata": investigation.execution_metadata,
+                "tool_calls": investigation.tool_calls,
+            }
+        )
+    return _resolved_incident(execution, base_incident), execution
 
 
 def _metric_table(incident, plan):
@@ -52,6 +153,123 @@ def _metric_table(incident, plan):
             "Action LOTs": time_metrics.predicted_action_lot_count,
         },
     ]
+
+
+def _workflow_stage(incident_id: str) -> int:
+    if st.session_state.get(f"writeback-{incident_id}"):
+        return 5
+    if st.session_state.get(f"mes-{incident_id}"):
+        return 4
+    if st.session_state.get(f"approval-result-{incident_id}"):
+        return 3
+    return 2
+
+
+def _render_workflow(stage: int) -> None:
+    labels = (
+        ("1", "Detect"),
+        ("2", "Trace & decide"),
+        ("3", "Approve"),
+        ("4", "Act in MES"),
+        ("5", "Record in DataHub"),
+    )
+    items = []
+    for number, label in labels:
+        state = "done" if int(number) < stage else "active" if int(number) == stage else ""
+        items.append(
+            f'<div class="tg-step {state}"><span>{number}</span>'
+            f"<strong>{html.escape(label)}</strong></div>"
+        )
+    st.markdown(
+        f'<div class="tg-workflow">{"".join(items)}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _render_approval_receipt(approval) -> None:
+    st.markdown(
+        f"""
+        <div class="tg-receipt tg-approved">
+          <div>
+            <small>APPROVAL LOCKED</small>
+            <strong>{html.escape(approval.decision)}</strong>
+          </div>
+          <div>
+            <small>APPROVAL ID</small>
+            <strong>{html.escape(approval.approval_id)}</strong>
+          </div>
+          <div>
+            <small>PLAN FINGERPRINT</small>
+            <code>{html.escape(approval.plan_fingerprint[:16])}&hellip;</code>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _render_mes_receipt(receipt) -> None:
+    counts = Counter(action.action_type for action in receipt.actions)
+    cards = []
+    for action_type in ("RECALL", "HOLD", "REINSPECT"):
+        cards.append(
+            f'<div class="tg-action-card {action_type.lower()}">'
+            f"<small>{html.escape(action_type)}</small>"
+            f"<strong>{counts.get(action_type, 0)}</strong>"
+            "<span>operations applied</span></div>"
+        )
+    cards.append(
+        '<div class="tg-action-card rollback">'
+        "<small>MODEL ROLLBACK</small>"
+        "<strong>v2 &rarr; v1</strong>"
+        "<span>simulated safely</span></div>"
+    )
+    st.markdown(
+        f"""
+        <div class="tg-action-grid">{"".join(cards)}</div>
+        <div class="tg-receipt">
+          <div>
+            <small>ACTION SCOPE</small>
+            <strong>{receipt.action_lot_count} LOTs / {receipt.action_unit_count} cells</strong>
+          </div>
+          <div>
+            <small>CONTROL</small>
+            <strong>Allow-listed + idempotent</strong>
+          </div>
+          <div>
+            <small>BOUND TO</small>
+            <code>{html.escape(receipt.plan_fingerprint[:16])}&hellip;</code>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _render_writeback_receipt(writeback) -> None:
+    operations = []
+    for operation in writeback.operations:
+        operation_name = html.escape(operation.operation)
+        operations.append(
+            '<div class="tg-operation">'
+            '<span class="tg-check">&#10003;</span>'
+            f"<div><strong>{operation_name}</strong>"
+            f"<small>{html.escape(operation.status)}</small></div></div>"
+        )
+    st.markdown(
+        f"""
+        <div class="tg-writeback-header">
+          <div><small>INCIDENT</small><strong>{html.escape(writeback.incident_id)}</strong></div>
+          <div>
+            <small>GOVERNED OPERATIONS</small>
+            <strong>{len(writeback.operations)} applied</strong>
+          </div>
+          <div><small>AUDIT RECORD</small><strong>Saved in DataHub</strong></div>
+        </div>
+        <div class="tg-operation-grid">{"".join(operations)}</div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def main() -> None:
@@ -86,6 +304,109 @@ def main() -> None:
             margin: 10px 0 18px;
         }
         .tg-callout strong { color: #ffffff; }
+        .tg-workflow {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 8px 0 22px;
+        }
+        .tg-step {
+            border: 1px solid #334155;
+            background: #111827;
+            color: #94a3b8;
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            gap: 9px;
+            align-items: center;
+        }
+        .tg-step span {
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #1e293b;
+            font-size: 0.75rem;
+        }
+        .tg-step.done { border-color: #166534; color: #bbf7d0; }
+        .tg-step.done span { background: #166534; }
+        .tg-step.active {
+            border-color: #3b82f6;
+            color: white;
+            box-shadow: 0 0 0 1px #1d4ed8 inset;
+        }
+        .tg-step.active span { background: #2563eb; }
+        .tg-receipt, .tg-writeback-header {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 12px 0 16px;
+        }
+        .tg-receipt > div, .tg-writeback-header > div {
+            border: 1px solid #334155;
+            background: #111827;
+            border-radius: 12px;
+            padding: 14px;
+            min-width: 0;
+        }
+        .tg-receipt small, .tg-writeback-header small, .tg-action-card small {
+            color: #94a3b8;
+            display: block;
+            letter-spacing: 0.08em;
+            font-size: 0.7rem;
+            margin-bottom: 5px;
+        }
+        .tg-receipt strong, .tg-writeback-header strong { color: #f8fafc; display: block; }
+        .tg-receipt code { color: #93c5fd; }
+        .tg-approved { border-left: 4px solid #22c55e; padding-left: 10px; }
+        .tg-action-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .tg-action-card {
+            border: 1px solid #334155;
+            border-top: 4px solid #64748b;
+            border-radius: 12px;
+            background: #111827;
+            padding: 14px;
+        }
+        .tg-action-card.recall { border-top-color: #ef4444; }
+        .tg-action-card.hold, .tg-action-card.reinspect { border-top-color: #f59e0b; }
+        .tg-action-card.rollback { border-top-color: #3b82f6; }
+        .tg-action-card strong { color: white; font-size: 1.55rem; display: block; }
+        .tg-action-card span { color: #cbd5e1; font-size: 0.8rem; }
+        .tg-operation-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+            margin-bottom: 16px;
+        }
+        .tg-operation {
+            border: 1px solid #334155;
+            border-radius: 10px;
+            background: #111827;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .tg-operation strong { color: #f8fafc; display: block; font-size: 0.78rem; }
+        .tg-operation small { color: #86efac; display: block; font-size: 0.68rem; }
+        .tg-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            background: #166534;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -117,10 +438,12 @@ def main() -> None:
             else "Wrong model version deployment"
         ),
     )
-    incident = INCIDENTS[incident_id]
+    base_incident = INCIDENTS[incident_id]
+    incident, agent_execution = _investigate(base_incident)
     service = _service()
     plan = service.plan(incident)
     fingerprint = plan_fingerprint(plan)
+    _render_workflow(_workflow_stage(incident_id))
 
     cleared_units = plan.summary.exposed_unit_count - plan.summary.action_unit_count
     columns = st.columns(6)
@@ -190,11 +513,17 @@ def main() -> None:
 
     st.subheader("Benchmark evidence")
     st.dataframe(_metric_table(incident, plan), width="stretch", hide_index=True)
-    st.caption(
-        "This table validates the deterministic plan and timestamp baseline. "
-        "The final three-condition agent table is generated only by measured LLM runs. "
-        "Scripted test backends are marked TEST_ONLY and are never published as benchmark evidence."
-    )
+    if agent_execution is None:
+        st.caption(
+            "Replay mode validates the deterministic plan and timestamp baseline only. "
+            "It is excluded from measured Agent evidence."
+        )
+    else:
+        st.caption(
+            "The resolved-plan row above comes from this live Agent selector. "
+            "The final three-condition table is published only from the repeated-run harness; "
+            "one interactive run is not presented as a stability result."
+        )
 
     st.subheader("Human approval")
     st.code(fingerprint, language=None)
@@ -222,7 +551,9 @@ def main() -> None:
 
     approval = st.session_state.get(approval_result_key)
     if approval:
-        st.json(asdict(approval))
+        _render_approval_receipt(approval)
+        with st.expander("Inspect complete approval receipt"):
+            st.json(asdict(approval))
         if st.button("Execute approved synthetic MES plan", type="primary"):
             try:
                 receipt = service.execute(incident, approval.approval_id)
@@ -236,8 +567,10 @@ def main() -> None:
 
     mes_receipt = st.session_state.get(f"mes-{incident_id}")
     if mes_receipt:
-        st.subheader("Mock MES receipt")
-        st.json(asdict(mes_receipt))
+        st.subheader("Mock MES actions")
+        _render_mes_receipt(mes_receipt)
+        with st.expander("Inspect complete MES receipt"):
+            st.json(asdict(mes_receipt))
         enable_writeback = st.checkbox(
             "I understand this mutates the local synthetic DataHub catalog.",
             key=f"writeback-confirm-{incident_id}",
@@ -260,7 +593,9 @@ def main() -> None:
     writeback = st.session_state.get(f"writeback-{incident_id}")
     if writeback:
         st.subheader("DataHub governed write-back")
-        st.json(asdict(writeback))
+        _render_writeback_receipt(writeback)
+        with st.expander("Inspect complete DataHub receipt"):
+            st.json(asdict(writeback))
         st.link_button("Open DataHub", os.getenv("DATAHUB_UI_URL", "http://localhost:9002"))
 
 

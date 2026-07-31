@@ -1,5 +1,7 @@
 {
   "run_at_utc": "2026-07-31T00:31:00Z",
+  "fixture_recheck_at_utc": "2026-07-31T04:52:58Z",
+  "fixture_recheck_mode": "read-only browser verification after generator v2.2.0 reseed",
   "environment": {
     "app": "Streamlit",
     "browser": "Codex in-app Chromium",
@@ -17,17 +19,21 @@
       "amber_reinspections": 5,
       "cleared_lots": 5,
       "cleared_units": 19,
+      "fixture_rechecked": true,
       "passed": true
     },
     "model_incident": {
-      "exposed_lots": 9,
+      "exposed_lots": 15,
       "action_lots": 7,
-      "exposed_units": 54,
+      "exposed_units": 77,
       "action_units": 42,
       "red_recalls": 2,
       "amber_reinspections": 5,
+      "cleared_lots": 8,
+      "cleared_units": 35,
       "lot_002_visible": true,
       "datahub_route_mapping_visible": true,
+      "fixture_rechecked": true,
       "passed": true
     },
     "human_approval": {

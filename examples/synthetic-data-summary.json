@@ -1,5 +1,5 @@
 {
-  "generator_version": "2.1.0",
+  "generator_version": "2.2.0",
   "synthetic_only": true,
   "manufacturing_process": "EV battery-cell tab-weld visual inspection",
   "table_count": 9,
@@ -24,14 +24,14 @@
     "v1": {
       "algorithm": "batch-gradient-descent-logistic-regression",
       "artifact": "work/models/quality_detector_v1.json",
-      "artifact_sha256": "081153664681d5863d6b380f4e3e1b9db80a39517ac3191a26360478fe62dbf4",
+      "artifact_sha256": "85663da78a0312de73c8e868743056d5901301e915a6cd84346b5d9053fddb2a",
       "training_row_count": 400,
       "corrupted_training_label_count": 0
     },
     "v2": {
       "algorithm": "batch-gradient-descent-logistic-regression",
       "artifact": "work/models/quality_detector_v2.json",
-      "artifact_sha256": "ca697d6e8acabc6437149171f6067e95528e2096f9286098a3d50c3cd905773d",
+      "artifact_sha256": "3d743e6bf7a49aaab3270ec632e37fa8f91e65b4ac08f1e66e5980e997fc044b",
       "training_row_count": 400,
       "corrupted_training_label_count": 50
     }
@@ -54,10 +54,10 @@
       }
     },
     "INC-MODEL-001": {
-      "lineage_exposed_lot_count": 9,
-      "lineage_exposed_unit_count": 54,
+      "lineage_exposed_lot_count": 15,
+      "lineage_exposed_unit_count": 77,
       "action_lot_count": 7,
-      "exonerated_exposed_lot_count": 2,
+      "exonerated_exposed_lot_count": 8,
       "red_action_lot_count": 2,
       "amber_action_lot_count": 5,
       "false_negative_unit_count": 7,

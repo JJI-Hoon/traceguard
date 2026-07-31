@@ -23,7 +23,7 @@
             "lot_id": "LOT-006",
             "predicted_tier": "AMBER",
             "predicted_action": "CREATE_REINSPECTION",
-            "action_unit_count": 6
+            "action_unit_count": 5
           },
           {
             "lot_id": "LOT-007",
@@ -71,7 +71,7 @@
             "lot_id": "LOT-014",
             "predicted_tier": "AMBER",
             "predicted_action": "CREATE_REINSPECTION",
-            "action_unit_count": 6
+            "action_unit_count": 5
           },
           {
             "lot_id": "LOT-015",
@@ -116,7 +116,7 @@
         "action_lot_recall_percent": 100.0,
         "action_lot_precision_percent": 46.7,
         "exact_action_set_match": false,
-        "predicted_action_unit_count": 65
+        "predicted_action_unit_count": 63
       }
     },
     {
@@ -141,7 +141,7 @@
             "lot_id": "LOT-021",
             "predicted_tier": "AMBER",
             "predicted_action": "CREATE_REINSPECTION",
-            "action_unit_count": 6
+            "action_unit_count": 7
           },
           {
             "lot_id": "LOT-022",
@@ -177,7 +177,7 @@
             "lot_id": "LOT-027",
             "predicted_tier": "AMBER",
             "predicted_action": "CREATE_REINSPECTION",
-            "action_unit_count": 6
+            "action_unit_count": 7
           },
           {
             "lot_id": "LOT-028",
@@ -189,13 +189,13 @@
             "lot_id": "LOT-029",
             "predicted_tier": "AMBER",
             "predicted_action": "CREATE_REINSPECTION",
-            "action_unit_count": 6
+            "action_unit_count": 7
           },
           {
             "lot_id": "LOT-030",
             "predicted_tier": "AMBER",
             "predicted_action": "CREATE_REINSPECTION",
-            "action_unit_count": 6
+            "action_unit_count": 8
           }
         ],
         "context_profile": [
@@ -216,7 +216,7 @@
         "action_lot_recall_percent": 85.7,
         "action_lot_precision_percent": 50.0,
         "exact_action_set_match": false,
-        "predicted_action_unit_count": 72
+        "predicted_action_unit_count": 77
       }
     }
   ]

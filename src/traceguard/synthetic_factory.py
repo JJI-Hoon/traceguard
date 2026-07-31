@@ -11,7 +11,7 @@ from typing import Any
 
 import duckdb
 
-GENERATOR_VERSION = "2.1.0"
+GENERATOR_VERSION = "2.2.0"
 CAMERA_INCIDENT_ID = "INC-CAMERA-001"
 MODEL_INCIDENT_ID = "INC-MODEL-001"
 INFERENCE_ROUTE_BY_MODEL = {
@@ -30,18 +30,56 @@ CAMERA_ACTIONABLE_LOTS = frozenset(
 )
 MODEL_WINDOW_LOTS = frozenset(f"LOT-{index:03d}" for index in range(19, 31))
 MODEL_EXPOSED_LOTS = frozenset(
-    {"LOT-002", "LOT-019", "LOT-020", "LOT-022", "LOT-023", "LOT-025",
-     "LOT-026", "LOT-028", "LOT-029"}
+    {
+        "LOT-001",
+        "LOT-002",
+        "LOT-003",
+        "LOT-006",
+        "LOT-012",
+        "LOT-013",
+        "LOT-014",
+        "LOT-015",
+        "LOT-016",
+        "LOT-019",
+        "LOT-020",
+        "LOT-022",
+        "LOT-023",
+        "LOT-025",
+        "LOT-026",
+    }
 )
 MODEL_ACTIONABLE_LOTS = frozenset(
     {"LOT-002", "LOT-019", "LOT-020", "LOT-022", "LOT-023", "LOT-025", "LOT-026"}
 )
 
-REINSPECTION_CLEARED_LOTS = frozenset({"LOT-012", "LOT-013", "LOT-015", "LOT-028"})
+# The two opaque inference routes deliberately have matched 15-LOT cohorts and
+# matched 8-cleared / 7-actionable physical profiles. This prevents a tables-only
+# agent from recovering the affected route from a simple count, time, LOT-ID, QMS,
+# or shipment-status fingerprint. Camera action and exposure contracts are unchanged.
+REINSPECTION_CLEARED_LOTS = frozenset(
+    {
+        "LOT-001",
+        "LOT-003",
+        "LOT-006",
+        "LOT-012",
+        "LOT-013",
+        "LOT-014",
+        "LOT-015",
+        "LOT-017",
+        "LOT-021",
+        "LOT-024",
+        "LOT-027",
+        "LOT-028",
+        "LOT-030",
+    }
+)
 NON_SUSCEPTIBLE_LOTS = frozenset({"LOT-016", "LOT-018", "LOT-029"})
-CAMERA_LOT_SIZES = {
+LOT_SIZE_OVERRIDES = {
+    "LOT-001": 4,
+    "LOT-003": 5,
     "LOT-004": 4,
     "LOT-005": 4,
+    "LOT-006": 5,
     "LOT-007": 4,
     "LOT-008": 4,
     "LOT-009": 4,
@@ -49,9 +87,14 @@ CAMERA_LOT_SIZES = {
     "LOT-011": 4,
     "LOT-012": 4,
     "LOT-013": 4,
+    "LOT-014": 5,
     "LOT-015": 4,
     "LOT-016": 4,
     "LOT-018": 3,
+    "LOT-021": 7,
+    "LOT-027": 7,
+    "LOT-029": 7,
+    "LOT-030": 8,
 }
 FEATURE_ORDER = (
     "brightness_mean",
@@ -208,7 +251,22 @@ def _stable_fraction(key: str) -> float:
 
 
 def _lot_size(lot_id: str) -> int:
-    return CAMERA_LOT_SIZES.get(lot_id, 6)
+    return LOT_SIZE_OVERRIDES.get(lot_id, 6)
+
+
+def _decision_timestamp(
+    *,
+    lot_id: str,
+    unit_sequence: int,
+    captured_at: datetime,
+    model_window_start: datetime,
+    model_window_end: datetime,
+) -> datetime:
+    if lot_id == "LOT-002":
+        return model_window_start + timedelta(minutes=5, seconds=unit_sequence)
+    if lot_id in {"LOT-026", "LOT-030"}:
+        return model_window_end + timedelta(minutes=5, seconds=unit_sequence)
+    return captured_at + timedelta(seconds=3)
 
 
 def _shipment_definitions(base_time: datetime) -> tuple[tuple[Any, ...], ...]:
@@ -605,6 +663,7 @@ def generate_factory_data(
 
     base_time = datetime(2026, 7, 28, 0, 0, tzinfo=UTC)
     model_window_start = base_time + timedelta(minutes=18 * 45)
+    model_window_end = model_window_start + timedelta(hours=9)
     shipment_rows = _shipment_definitions(base_time + timedelta(days=2))
     shipment_status_by_id = {row[0]: row[1] for row in shipment_rows}
     shipment_by_lot = {
@@ -747,10 +806,12 @@ def generate_factory_data(
                     "weld-features-1.2.0",
                 )
             )
-            decision_at = (
-                model_window_start + timedelta(minutes=5, seconds=unit_sequence)
-                if lot_id == "LOT-002"
-                else captured_at + timedelta(seconds=3)
+            decision_at = _decision_timestamp(
+                lot_id=lot_id,
+                unit_sequence=unit_sequence,
+                captured_at=captured_at,
+                model_window_start=model_window_start,
+                model_window_end=model_window_end,
             )
             decision_rows.append(
                 (

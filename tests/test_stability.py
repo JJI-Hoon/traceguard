@@ -67,7 +67,9 @@ def test_five_run_gate_requires_identical_selector_and_action_set(tmp_path: Path
         "query_factory_readonly",
     )
     assert gate.runs[0].tool_calls[-1]["name"] == "submit_investigation"
-    assert gate.passed is True
+    assert gate.stability_passed is True
+    assert gate.exact_run_count == 5
+    assert gate.strong_claim_eligible is False
     assert gate.evidence_status == "TEST_ONLY"
 
 
@@ -93,4 +95,6 @@ def test_scripted_stability_output_is_marked_test_only(tmp_path: Path):
     payload = json.loads(output_path.read_text(encoding="utf-8"))
 
     assert payload["evidence_status"] == "TEST_ONLY"
-    assert payload["all_gates_passed"] is True
+    assert payload["all_stability_gates_passed"] is True
+    assert payload["all_accuracy_checks_passed"] is True
+    assert payload["strong_claim_eligible"] is False
