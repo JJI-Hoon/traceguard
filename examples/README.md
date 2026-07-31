@@ -13,9 +13,11 @@
    deployment mapping live in DataHub.
 5. Open [`deployment-context-live.json`](deployment-context-live.json): self-hosted Core resolves
    the PRODUCTION MLModel to the opaque route used by runtime decisions.
-6. Open [`governed-writeback-live.json`](governed-writeback-live.json): five MCP mutations and three
+6. Open [`model-context-tool-live.json`](model-context-tool-live.json): the bounded read-only tool
+   exposed to the Agent resolves the same production model to its opaque route.
+7. Open [`governed-writeback-live.json`](governed-writeback-live.json): five MCP mutations and three
    allow-listed GraphQL writes were executed against self-hosted DataHub Core.
-7. Open [`leakage-audit.json`](leakage-audit.json): all 13 declared model-route heuristics are
+8. Open [`leakage-audit.json`](leakage-audit.json): all 13 declared model-route heuristics are
    shown. Ten fail and three outcome-distribution policies guess correctly; neither result is
    suppressed.
 
@@ -39,6 +41,8 @@ Current verified artifacts:
   three-hop upstream lineage. It is not an LLM benchmark result.
 - `deployment-context-live.json`: live Core verification of the DataHub-only production
   model-to-inference-route mapping used by the controlled ablation.
+- `model-context-tool-live.json`: live receipt from the bounded model-context read tool exposed to
+  the Agent; confirms that the governed production model resolves to the opaque runtime route.
 - `governed-writeback-live.json`: live synthetic Core receipt for the approved eight-operation
   DataHub write-back surface. The created Decision document was read back from Core before the
   receipt was published. It contains no credentials or production data.

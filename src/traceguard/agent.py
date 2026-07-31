@@ -205,6 +205,77 @@ class CatalogGateway(Protocol):
     def call(self, name: str, arguments: dict[str, Any]) -> Any: ...
 
 
+class ModelContextGateway(Protocol):
+    def get_model_deployment_context(self, model_urn: str) -> dict[str, Any]: ...
+
+
+class DataHubModelContextGateway:
+    """Read one allow-listed MLModel deployment context from DataHub.
+
+    The public OSS MCP ``get_entities`` response does not currently expose the
+    MLModel custom properties that bind an opaque inference route to the
+    governed production model. This wrapper reads only that bounded aspect; it
+    does not expose arbitrary SDK or GraphQL access to the agent.
+    """
+
+    _ALLOWED_CUSTOM_PROPERTIES = (
+        "traceguard.deployment_stage",
+        "traceguard.inference_route_id",
+        "traceguard.deployed_from",
+        "traceguard.deployed_until",
+    )
+
+    def __init__(
+        self,
+        server: str | None = None,
+        token: str | None = None,
+        *,
+        graph: Any | None = None,
+    ):
+        self.server = server or os.getenv("DATAHUB_GMS_URL", "http://localhost:8080")
+        self.token = token if token is not None else os.getenv("DATAHUB_GMS_TOKEN") or None
+        self._graph = graph
+
+    def get_model_deployment_context(self, model_urn: str) -> dict[str, Any]:
+        if not model_urn.startswith("urn:li:mlModel:"):
+            raise ValueError("model_urn must be a DataHub MLModel URN")
+
+        from datahub.ingestion.graph.client import DataHubGraph
+        from datahub.ingestion.graph.config import DatahubClientConfig
+        from datahub.metadata.schema_classes import MLModelPropertiesClass
+
+        graph = self._graph or DataHubGraph(
+            config=DatahubClientConfig(server=self.server, token=self.token)
+        )
+        properties = graph.get_aspect(model_urn, MLModelPropertiesClass)
+        if properties is None:
+            raise RuntimeError(f"DataHub MLModel properties are missing for {model_urn}")
+
+        custom_properties = properties.customProperties or {}
+        bounded_properties = {
+            key: custom_properties[key]
+            for key in self._ALLOWED_CUSTOM_PROPERTIES
+            if key in custom_properties
+        }
+        route_id = bounded_properties.get("traceguard.inference_route_id")
+        deployment_stage = bounded_properties.get("traceguard.deployment_stage")
+        if not route_id or not deployment_stage:
+            raise RuntimeError(
+                "DataHub MLModel is missing governed route or deployment-stage metadata"
+            )
+
+        return {
+            "model_urn": model_urn,
+            "deployment_stage": deployment_stage,
+            "inference_route_id": route_id,
+            "deployed_from": bounded_properties.get("traceguard.deployed_from"),
+            "deployed_until": bounded_properties.get("traceguard.deployed_until"),
+            "training_jobs": list(properties.trainingJobs or ()),
+            "downstream_jobs": list(properties.downstreamJobs or ()),
+            "source": "DataHub MLModelProperties.customProperties",
+        }
+
+
 def normalize_mcp_result(result: Any) -> Any:
     """Return the tool payload instead of a verbose FastMCP result representation."""
     is_error = bool(getattr(result, "is_error", False))
@@ -299,6 +370,7 @@ def build_tool_profile(
     *,
     database_path: Path,
     catalog: CatalogGateway | None = None,
+    model_context: ModelContextGateway | None = None,
 ) -> tuple[ToolDefinition, ...]:
     tables = ReadOnlyDuckDBTools(database_path)
     common = [
@@ -335,6 +407,7 @@ def build_tool_profile(
     if profile != "DATAHUB_CONTEXT":
         raise ValueError(f"Unsupported profile: {profile}")
     gateway = catalog or DataHubMCPGateway()
+    deployment_context = model_context or DataHubModelContextGateway()
     catalog_tools = [
         ToolDefinition(
             name="datahub_search",
@@ -384,6 +457,27 @@ def build_tool_profile(
                 ["urns"],
             ),
             handler=lambda arguments: gateway.call("get_entities", arguments),
+        ),
+        ToolDefinition(
+            name="datahub_get_model_deployment_context",
+            description=(
+                "Read the bounded deployment context for one exact DataHub MLModel URN. "
+                "Use this after catalog search identifies a candidate model. Returns the "
+                "governed deployment stage, opaque inference route, deployment interval, "
+                "and linked jobs. It is the authoritative route mapping for model incidents."
+            ),
+            parameters=_object_schema(
+                {
+                    "model_urn": {
+                        "type": "string",
+                        "description": "One exact urn:li:mlModel:... value from DataHub search.",
+                    }
+                },
+                ["model_urn"],
+            ),
+            handler=lambda arguments: deployment_context.get_model_deployment_context(
+                arguments["model_urn"]
+            ),
         ),
     ]
     return tuple([*common, *catalog_tools])
@@ -647,17 +741,20 @@ class AgentConditionRunner:
         backend_factory: Callable[[], ModelBackend],
         profile: ProfileName,
         catalog: CatalogGateway | None = None,
+        model_context: ModelContextGateway | None = None,
     ):
         self.database_path = database_path.resolve()
         self.backend_factory = backend_factory
         self.profile = profile
         self.catalog = catalog
+        self.model_context = model_context
 
     def run(self, incident: IncidentSpec, run_index: int = 1) -> AgentExecution:
         tools = build_tool_profile(
             self.profile,
             database_path=self.database_path,
             catalog=self.catalog,
+            model_context=self.model_context,
         )
         agent = InvestigationAgent(
             backend=self.backend_factory(),

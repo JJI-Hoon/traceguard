@@ -7,6 +7,7 @@ from traceguard.agent import (
     INCIDENT_ALERTS,
     AgentConditionRunner,
     BackendTurn,
+    DataHubModelContextGateway,
     InvestigationAgent,
     ReadOnlyDuckDBTools,
     ToolCall,
@@ -25,6 +26,20 @@ class FakeCatalog:
     def call(self, name, arguments):
         self.calls.append(name)
         return {"tool": name, "arguments": arguments, "evidence": "synthetic catalog response"}
+
+
+class FakeModelContext:
+    def __init__(self):
+        self.calls: list[str] = []
+
+    def get_model_deployment_context(self, model_urn):
+        self.calls.append(model_urn)
+        return {
+            "model_urn": model_urn,
+            "deployment_stage": "PRODUCTION",
+            "inference_route_id": MODEL_INCIDENT.selector_value,
+            "source": "synthetic DataHub MLModelProperties",
+        }
 
 
 class ScriptedBackend:
@@ -115,7 +130,42 @@ def test_profiles_share_table_access_and_only_datahub_profile_adds_catalog(tmp_p
         "datahub_search",
         "datahub_get_lineage",
         "datahub_get_entities",
+        "datahub_get_model_deployment_context",
     }
+
+
+def test_model_context_tool_returns_only_bounded_governed_metadata(tmp_path: Path):
+    class FakeProperties:
+        customProperties = {
+            "traceguard.deployment_stage": "PRODUCTION",
+            "traceguard.inference_route_id": "route-c91e",
+            "traceguard.deployed_from": "2026-07-28T02:00:00Z",
+            "traceguard.deployed_until": "2026-07-28T14:00:00Z",
+            "secret.unrelated_property": "must-not-leak",
+        }
+        trainingJobs = ["urn:li:dataJob:train"]
+        downstreamJobs = ["urn:li:dataJob:infer"]
+
+    class FakeGraph:
+        def get_aspect(self, _urn, _aspect_type):
+            return FakeProperties()
+
+    gateway = DataHubModelContextGateway(graph=FakeGraph())
+    context = gateway.get_model_deployment_context(
+        "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v2,PROD)"
+    )
+
+    assert context["deployment_stage"] == "PRODUCTION"
+    assert context["inference_route_id"] == "route-c91e"
+    assert context["source"] == "DataHub MLModelProperties.customProperties"
+    assert "secret.unrelated_property" not in context
+
+
+def test_model_context_tool_rejects_non_model_urn():
+    gateway = DataHubModelContextGateway(graph=object())
+
+    with pytest.raises(ValueError, match="MLModel URN"):
+        gateway.get_model_deployment_context("urn:li:dataset:test")
 
 
 def test_readonly_sql_guard_rejects_mutation_and_multiple_statements(tmp_path: Path):
@@ -240,5 +290,43 @@ def test_agent_executes_catalog_call_then_accepts_structured_submission(tmp_path
     assert result.selector_value == CAMERA_INCIDENT.selector_value
     assert [call["name"] for call in result.tool_calls] == [
         "datahub_search",
+        "submit_investigation",
+    ]
+
+
+def test_agent_can_resolve_model_route_from_bounded_datahub_context(tmp_path: Path):
+    database_path = generate_factory_data(tmp_path / "factory.duckdb").database_path
+    catalog = FakeCatalog()
+    model_context = FakeModelContext()
+    model_urn = (
+        "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v2,PROD)"
+    )
+    backend = ScriptedBackend(
+        [
+            ToolCall(
+                call_id="model-context",
+                name="datahub_get_model_deployment_context",
+                arguments={"model_urn": model_urn},
+            ),
+            _submission(MODEL_INCIDENT),
+        ]
+    )
+    agent = InvestigationAgent(
+        backend=backend,
+        tools=build_tool_profile(
+            "DATAHUB_CONTEXT",
+            database_path=database_path,
+            catalog=catalog,
+            model_context=model_context,
+        ),
+        profile="DATAHUB_CONTEXT",
+    )
+
+    result = agent.investigate(MODEL_INCIDENT)
+
+    assert model_context.calls == [model_urn]
+    assert result.selector_value == MODEL_INCIDENT.selector_value
+    assert [call["name"] for call in result.tool_calls] == [
+        "datahub_get_model_deployment_context",
         "submit_investigation",
     ]

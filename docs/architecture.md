@@ -3,7 +3,7 @@
 ```mermaid
 flowchart LR
     Alert["Silent quality alert"] --> Agent["One investigation loop"]
-    DH["DataHub MCP\nsearch · lineage · entities"] --> Agent
+    DH["DataHub read context\nMCP search · lineage · entities\nbounded MLModel deployment context"] --> Agent
     DB["Synthetic DuckDB\nsame access in both conditions"] --> Agent
     Agent --> Selector["Evidence-backed selector\ncamera+calibration or opaque inference route"]
     Selector --> Engine["Deterministic containment engine"]
@@ -27,6 +27,11 @@ The route-to-model-version mapping and deployment lifecycle live only on the Dat
 entities. Both agent conditions receive identical DuckDB access, so this metadata boundary is the
 single controlled difference for the model incident.
 
+DataHub governs the digital selector; it does not contain row-level physical LOT entities in this
+MVP. TraceGuard resolves the selector through DuckDB decision, LOT, inventory, and shipment rows.
+This split is deliberate and keeps the submission from claiming row-level lineage that DataHub
+Core was not seeded to represent.
+
 The deterministic engine evaluates susceptibility, downstream reinspection evidence, inventory,
 and shipment state. Approval binds to the canonical plan through SHA-256. A changed plan invalidates
 the approval, and every Mock MES action uses a deterministic idempotency key.
@@ -35,7 +40,7 @@ the approval, and every Mock MES action uses a deterministic idempotency key.
 
 | Condition | Agent code and prompt | DuckDB access | DataHub context |
 |---|---|---|---|
-| Agent + DataHub | Same | Same | Search, lineage, entity metadata |
+| Agent + DataHub | Same | Same | MCP search/lineage/entities + bounded MLModel deployment context |
 | Agent, tables only | Same | Same | Removed |
 | Time heuristic | Not an agent | Production time only | Removed |
 

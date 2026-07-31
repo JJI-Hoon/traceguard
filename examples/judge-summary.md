@@ -55,6 +55,8 @@ published too: DataHub supplies authoritative model identity, not an impossible-
   entity retrieval, and three-hop lineage.
 - [`deployment-context-live.json`](deployment-context-live.json): live self-hosted MLModel
   lifecycle and route-to-model mapping.
+- [`model-context-tool-live.json`](model-context-tool-live.json): live output from the bounded
+  model-context read tool exposed to the Agent.
 - [`governed-writeback-live.json`](governed-writeback-live.json): live DataHub mutation receipt,
   including a Decision document that was read back from Core before success was reported.
 - [`ui-e2e-smoke.json`](ui-e2e-smoke.json): browser-verified approval, Mock MES, and write-back flow.

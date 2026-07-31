@@ -1,4 +1,4 @@
-.PHONY: sync data core seed verify test setup-demo demo app mes baseline measured-report
+.PHONY: sync data core seed verify test setup-demo demo app mes baseline model-context-smoke agent-smoke measured measured-report
 
 sync:
 	uv sync --dev
@@ -16,6 +16,9 @@ seed:
 verify:
 	uv run python -m traceguard.day0_verify
 
+model-context-smoke:
+	uv run python -m traceguard.model_context_smoke --output examples/model-context-tool-live.json
+
 test:
 	uv run pytest
 	uv run ruff check .
@@ -32,6 +35,14 @@ baseline:
 	uv run python -m traceguard.adversarial_baselines
 
 measured-report:
+	uv run python -m traceguard.benchmark_report
+
+agent-smoke:
+	uv run python -m traceguard.agent INC-MODEL-001 --profile DATAHUB_CONTEXT --output examples/agent-model-live-smoke.json
+
+measured:
+	uv run python -m traceguard.stability --profile DATAHUB_CONTEXT --output examples/stability-datahub.json
+	uv run python -m traceguard.stability --profile TABLES_ONLY --output examples/stability-tables-only.json
 	uv run python -m traceguard.benchmark_report
 
 app:

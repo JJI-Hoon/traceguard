@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_status": "LIVE",
+  "generated_at": "2026-07-31T08:55:16.525909+00:00",
+  "read_surface": "ALLOW_LISTED_DATAHUB_MLMODEL_CONTEXT",
+  "purpose": "Prove that the same bounded tool exposed to the Agent can resolve the governed production model to the opaque inference route used by factory decisions.",
+  "context": {
+    "model_urn": "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v2,PROD)",
+    "deployment_stage": "PRODUCTION",
+    "inference_route_id": "route-c91e",
+    "deployed_from": "2026-07-28T13:30:00Z",
+    "deployed_until": "OPEN",
+    "training_jobs": [
+      "urn:li:dataJob:(urn:li:dataFlow:(traceguard,quality_model_pipeline,PROD),train_quality_detector)"
+    ],
+    "downstream_jobs": [
+      "urn:li:dataJob:(urn:li:dataFlow:(traceguard,quality_model_pipeline,PROD),run_quality_inference)"
+    ],
+    "source": "DataHub MLModelProperties.customProperties"
+  },
+  "checks": {
+    "production_stage_present": true,
+    "opaque_route_present": true,
+    "source_is_datahub_mlmodel_properties": true
+  }
+}

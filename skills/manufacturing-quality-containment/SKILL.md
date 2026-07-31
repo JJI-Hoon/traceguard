@@ -55,17 +55,22 @@ unless the running instance proves they work.
 
 ### 3. Resolve the governed exposure selector
 
-Trace the shortest supported path from the incident source to physical decisions:
+Trace the shortest supported governed path from the incident source to an exact digital selector,
+then resolve physical decisions through the operational data:
 
 ```text
-sensor/calibration -> observations -> features -> inference job or route
--> ML model version/deployment -> decisions -> LOT -> inventory -> shipment
+DataHub: sensor/calibration -> observations -> features -> inference job or route
+         -> ML model version/deployment
+Operational rows: selector -> decisions -> LOT -> inventory -> shipment
 ```
 
 Return one exact selector plus evidence references. For example:
 
 - `camera_id|calibration_id` for a camera incident;
 - an opaque inference route that DataHub maps to the affected production model version.
+
+If the public MCP entity response omits a required governed property, add only a bounded,
+read-only wrapper for that exact aspect. Do not give the Agent arbitrary SDK or GraphQL access.
 
 Include delayed and backfilled decisions. Preserve the distinction between lineage exposure and
 physical risk.

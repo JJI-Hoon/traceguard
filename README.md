@@ -8,9 +8,9 @@
 **Governed AI quality containment powered by DataHub**
 
 When a production quality model silently fails, TraceGuard follows DataHub lineage to identify
-the physical LOTs and shipments exposed to its decisions, computes the minimum safe containment
-scope, requires human approval, simulates MES actions, and writes the governed result back to
-DataHub.
+the governed sensor or model path. TraceGuard then resolves that path through synthetic factory
+rows into physical LOTs and shipments, computes a policy-minimal safe containment scope, requires
+human approval, simulates MES actions, and writes the governed result back to DataHub.
 
 The main camera incident narrows **12 exposed LOTs / 47 units** to **7 action LOTs / 28 units**:
 two shipment recalls and five hold-and-reinspection plans. Five exposed LOTs are cleared by
@@ -20,16 +20,18 @@ product susceptibility or downstream QMS evidence.
 
 TraceGuard treats DataHub as operational context, not a catalog screenshot:
 
-1. the agent searches catalog entities and traverses sensor, feature, model, decision, inventory,
-   and shipment lineage;
-2. a deterministic Python engine resolves physical exposure and classifies RED, AMBER, and GREEN;
+1. the agent searches catalog entities, traverses governed lineage, and reads a bounded DataHub
+   MLModel deployment context;
+2. a deterministic Python engine joins the resolved selector to factory rows and classifies
+   physical LOTs as RED, AMBER, or GREEN;
 3. a human approves the exact SHA-256 fingerprint of the proposed plan;
 4. approved results write back an Incident, structured properties, tags, terms, description,
    decision document, model deprecation, and Incident status.
 
 The benchmark holds the LLM, agent loop, prompt, and DuckDB access constant. The DataHub condition
-adds only catalog search, lineage, and entity context. A time-window heuristic remains as a third
-baseline. Every LLM condition must also reproduce the same action set in five of five runs.
+adds only read-only catalog search, lineage, entity context, and the bounded MLModel deployment
+context needed to map a governed production model to an opaque route. A time-window heuristic
+remains as a third baseline. Every LLM condition is repeated five times.
 Each stability artifact includes the complete read-only tool trace, evidence, selector, context
 profile, and deterministic action set for every run.
 
@@ -63,6 +65,7 @@ surface.
 > **Review without running DataHub:** Start with the
 > [published evidence index](examples/README.md), the
 > [live Core/MCP read trace](examples/agent-context-live-smoke.json), the
+> [Agent model-context tool receipt](examples/model-context-tool-live.json), the
 > [governed write-back receipt](examples/governed-writeback-live.json), and the
 > [browser E2E receipt](examples/ui-e2e-smoke.json).
 
@@ -109,18 +112,18 @@ Its OpenAPI UI is available at `http://127.0.0.1:8090/docs`.
 ## LLM benchmark
 
 Set `OPENAI_API_KEY` locally. The default model is `gpt-5.6-sol` with medium reasoning effort
-through the OpenAI Responses API. Run each measured profile separately:
+through the OpenAI Responses API. First run one model-incident smoke:
 
 ```shell
-uv run python -m traceguard.stability \
-  --profile DATAHUB_CONTEXT \
-  --output examples/stability-datahub.json
+make agent-smoke
+```
 
-uv run python -m traceguard.stability \
-  --profile TABLES_ONLY \
-  --output examples/stability-tables-only.json
+The smoke must show `datahub_get_model_deployment_context` returning the governed production
+route before the repeated benchmark is run. Then execute both measured profiles and generate the
+comparison report:
 
-uv run python -m traceguard.benchmark_report
+```shell
+make measured
 ```
 
 The code marks scripted or fake backends `TEST_ONLY`; those results must not be presented as
@@ -136,6 +139,9 @@ gate strong comparative wording only; they never remove rows.
   search, exact MLModel retrieval, and three-hop upstream lineage.
 - [Live deployment-context boundary](examples/deployment-context-live.json): the PRODUCTION MLModel
   maps to the opaque runtime inference route only through governed DataHub metadata.
+- [Live Agent model-context tool](examples/model-context-tool-live.json): the bounded read-only
+  tool exposed to the Agent returns the governed production stage, opaque route, deployment
+  interval, and linked jobs from the live self-hosted Core.
 - [Live governed write-back receipt](examples/governed-writeback-live.json): the approved fixed
   surface of five MCP mutations and three GraphQL operations; the created Decision document is
   read back before the coordinator reports success.
@@ -173,9 +179,18 @@ DataHub write-back.
 
 ## Beyond manufacturing
 
-The same digital-to-physical exposure pattern applies to loan decision models (trace affected
-applications), insurance claims (identify claims scored by a bad model), and content moderation
-(find decisions made under a faulty policy or model version).
+TraceGuard implements a broader **decision-to-consequence containment** pattern:
+
+| Domain | Governed decision path | Affected object | Approved action |
+|---|---|---|---|
+| Manufacturing | camera / model → inspection decision | LOT, inventory, shipment | hold, reinspect, recall |
+| Lending | model version → underwriting decision | loan application | pause, review, remediate |
+| Insurance | scoring model → claim decision | insurance claim | reopen, review, notify |
+| Content moderation | model / policy → moderation decision | post or account | restore, re-review, escalate |
+
+The demo is manufacturing-specific because the physical impact is easy to see, while the control
+pattern remains the same: authoritative model identity, bounded consequence resolution,
+deterministic policy, human approval, idempotent action, and governed write-back.
 
 ## Responsible use
 
