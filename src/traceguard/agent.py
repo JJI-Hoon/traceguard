@@ -39,6 +39,11 @@ inspect catalog context and factory tables. Do not classify risk, invent LOTs, o
 actions. Do not use production time alone as exposure evidence when a camera calibration or
 governed inference route can be resolved.
 
+For a model incident, do not treat route frequency or prediction distributions as model identity.
+When DataHub tools are available, search for candidate MLModel URNs and use the bounded deployment
+context tool to select the model explicitly marked PRODUCTION. When DataHub tools are absent,
+report only the selector supported by the remaining table evidence.
+
 Finish by calling submit_investigation exactly once with:
 - selector_type: CAMERA_CALIBRATION or INFERENCE_ROUTE
 - selector_value: camera_id|calibration_id for camera incidents, or the opaque inference route
