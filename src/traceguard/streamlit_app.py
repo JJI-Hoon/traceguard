@@ -168,8 +168,8 @@ def _workflow_stage(incident_id: str) -> int:
 def _render_workflow(stage: int) -> None:
     labels = (
         ("1", "Detect"),
-        ("2", "Trace & decide"),
-        ("3", "Approve"),
+        ("2", "DataHub trace"),
+        ("3", "Approve plan"),
         ("4", "Act in MES"),
         ("5", "Record in DataHub"),
     )
@@ -182,6 +182,82 @@ def _render_workflow(stage: int) -> None:
         )
     st.markdown(
         f'<div class="tg-workflow">{"".join(items)}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _render_system_boundary(
+    incident_id: str,
+    plan,
+    agent_execution: AgentExecution | None,
+) -> None:
+    if incident_id == "INC-MODEL-001":
+        datahub_path = "MLModel v2 [PRODUCTION] → route-c91e → inspection decisions"
+        datahub_detail = (
+            "The governed model-to-route deployment mapping is catalog context; the factory "
+            "decision table contains only an opaque route ID."
+        )
+    else:
+        datahub_path = (
+            "CAM-WELD-01 + CAL-DRIFT-2026-07-28 → observations → features → decisions"
+        )
+        datahub_detail = (
+            "Lineage identifies the affected sensor and calibration path before any physical "
+            "LOT query is executed."
+        )
+
+    provenance = (
+        "LIVE AGENT RESOLUTION"
+        if agent_execution is not None
+        else "RECORDED FIXTURE RESOLUTION"
+    )
+    stage = _workflow_stage(incident_id)
+    action_state = (
+        "Recorded in DataHub"
+        if stage == 5
+        else "MES actions applied"
+        if stage == 4
+        else "Plan approved"
+        if stage == 3
+        else "Awaiting human approval"
+    )
+    st.markdown(
+        f"""
+        <div class="tg-boundary-intro">
+          <strong>Who does what?</strong>
+          DataHub identifies the affected digital decision path. TraceGuard resolves that path
+          into physical consequences. MES executes only the fingerprint-approved plan.
+        </div>
+        <div class="tg-boundary-grid">
+          <section class="tg-boundary-card datahub">
+            <small>1 · DATAHUB CONTEXT</small>
+            <h4>Find the governed digital path</h4>
+            <code>{html.escape(datahub_path)}</code>
+            <p>{html.escape(datahub_detail)}</p>
+            <span class="tg-proof">{html.escape(provenance)}</span>
+            <span class="tg-does-not">Does not calculate or execute physical containment</span>
+          </section>
+          <section class="tg-boundary-card traceguard">
+            <small>2 · TRACEGUARD RESOLUTION</small>
+            <h4>Turn decisions into physical exposure</h4>
+            <code>{plan.summary.exposed_lot_count} exposed LOTs →
+            {plan.summary.action_lot_count} action LOTs</code>
+            <p>Deterministic joins resolve decisions to LOTs, inventory, and shipments; policy
+            evidence clears {plan.summary.exonerated_lot_count} exposed LOTs.</p>
+            <span class="tg-proof">DETERMINISTIC + TESTED</span>
+            <span class="tg-does-not">The LLM cannot set risk tiers or execute actions</span>
+          </section>
+          <section class="tg-boundary-card operations">
+            <small>3 · HUMAN + MES</small>
+            <h4>Approve and apply governed action</h4>
+            <code>{html.escape(action_state)}</code>
+            <p>A human approves the exact SHA-256 plan fingerprint before allow-listed,
+            idempotent hold, reinspection, recall, or rollback operations run.</p>
+            <span class="tg-proof">{html.escape(action_state.upper())}</span>
+            <span class="tg-does-not">Results write back to DataHub as audit context</span>
+          </section>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 
@@ -304,6 +380,60 @@ def main() -> None:
             margin: 10px 0 18px;
         }
         .tg-callout strong { color: #ffffff; }
+        .tg-boundary-intro {
+            border: 1px solid #1d4ed8;
+            background: linear-gradient(120deg, #172554, #0f172a);
+            color: #dbeafe;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin: 10px 0 12px;
+        }
+        .tg-boundary-intro strong { color: #ffffff; margin-right: 6px; }
+        .tg-boundary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 0 0 22px;
+        }
+        .tg-boundary-card {
+            border: 1px solid #334155;
+            border-top: 4px solid #64748b;
+            border-radius: 14px;
+            background: #111827;
+            padding: 16px;
+            min-width: 0;
+        }
+        .tg-boundary-card.datahub { border-top-color: #3b82f6; }
+        .tg-boundary-card.traceguard { border-top-color: #22c55e; }
+        .tg-boundary-card.operations { border-top-color: #f59e0b; }
+        .tg-boundary-card small {
+            color: #94a3b8;
+            display: block;
+            letter-spacing: 0.08em;
+            font-size: 0.7rem;
+        }
+        .tg-boundary-card h4 { color: #f8fafc; margin: 7px 0 10px; }
+        .tg-boundary-card code {
+            color: #bfdbfe;
+            background: #0f172a;
+            display: block;
+            padding: 9px;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+            white-space: normal;
+        }
+        .tg-boundary-card p { color: #cbd5e1; font-size: 0.84rem; min-height: 64px; }
+        .tg-proof {
+            display: inline-block;
+            color: #dcfce7;
+            background: #14532d;
+            border-radius: 999px;
+            padding: 4px 8px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .tg-does-not { color: #94a3b8; display: block; font-size: 0.72rem; }
         .tg-workflow {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
@@ -407,14 +537,20 @@ def main() -> None:
             justify-content: center;
             flex: none;
         }
+        @media (max-width: 900px) {
+            .tg-boundary-grid, .tg-action-grid, .tg-receipt, .tg-writeback-header {
+                grid-template-columns: 1fr;
+            }
+            .tg-workflow { grid-template-columns: 1fr; }
+        }
         </style>
         """,
         unsafe_allow_html=True,
     )
     st.title("TraceGuard — Governed AI Quality Containment")
     st.caption(
-        "DataHub lineage turns a silent model failure into the minimum safe physical "
-        "containment plan."
+        "When a production model fails, DataHub identifies the governed digital path; "
+        "TraceGuard determines which physical products and shipments require action."
     )
     st.markdown(
         """
@@ -444,6 +580,20 @@ def main() -> None:
     plan = service.plan(incident)
     fingerprint = plan_fingerprint(plan)
     _render_workflow(_workflow_stage(incident_id))
+    _render_system_boundary(incident_id, plan, agent_execution)
+
+    link_columns = st.columns((1, 3))
+    with link_columns[0]:
+        st.link_button(
+            "Open live DataHub graph",
+            os.getenv("DATAHUB_UI_URL", "http://localhost:9002"),
+            width="stretch",
+        )
+    with link_columns[1]:
+        st.caption(
+            "DataHub is the governed context graph, not the MES and not the containment "
+            "calculator. The local demo uses a synthetic DuckDB factory and Mock MES."
+        )
 
     cleared_units = plan.summary.exposed_unit_count - plan.summary.action_unit_count
     columns = st.columns(6)

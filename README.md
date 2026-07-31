@@ -5,7 +5,7 @@
 
 ![TraceGuard digital-to-physical containment graph](assets/devpost-thumbnail.png)
 
-**Governed AI quality containment powered by DataHub**
+**Turn a failed AI decision into the exact governed real-world action it requires.**
 
 When a production quality model silently fails, TraceGuard follows DataHub lineage to identify
 the governed sensor or model path. TraceGuard then resolves that path through synthetic factory
@@ -15,6 +15,26 @@ human approval, simulates MES actions, and writes the governed result back to Da
 The main camera incident narrows **12 exposed LOTs / 47 units** to **7 action LOTs / 28 units**:
 two shipment recalls and five hold-and-reinspection plans. Five exposed LOTs are cleared by
 product susceptibility or downstream QMS evidence.
+
+## What TraceGuard is — and is not
+
+TraceGuard is not a replacement for a data platform, catalog, MES, QMS, or model monitor. It is
+the incident-response layer between them:
+
+| System | Responsibility in this demo |
+|---|---|
+| DataHub | Identifies the authoritative affected sensor, model, deployment, and decision path |
+| TraceGuard | Resolves that digital path to LOTs, inventory, and shipments; computes a deterministic policy scope |
+| Human approver | Accepts or rejects the exact fingerprinted containment plan |
+| Mock MES | Applies only allow-listed, idempotent hold, reinspection, recall, and rollback operations |
+| DataHub write-back | Preserves the Incident, evidence, governed state, and decision record for audit and reuse |
+
+Manufacturing suites such as Siemens Opcenter can own execution and quality workflows, while data
+platforms such as Snowflake can own governed enterprise data. TraceGuard is designed to sit above
+those systems rather than replace them: its reusable contribution is the
+**decision-to-consequence containment boundary** for silent AI failures. The public prototype uses
+DuckDB and a Mock MES, so it demonstrates the integration pattern rather than claiming production
+connectors to those commercial systems.
 
 ## Why DataHub matters
 
