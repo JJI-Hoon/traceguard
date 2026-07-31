@@ -8,7 +8,7 @@ smallest safe physical containment plan.
 | Scenario | Lineage-exposed | Action scope | Cleared by evidence |
 |---|---:|---:|---:|
 | Camera lighting drift | 12 LOTs / 47 units | 7 LOTs / 28 units | 5 LOTs / 19 units |
-| Wrong production model | 9 LOTs / 54 units | 7 LOTs / 42 units | 2 LOTs / 12 units |
+| Wrong production model | 15 LOTs / 77 units | 7 LOTs / 42 units | 8 LOTs / 35 units |
 
 The camera scenario tests sensor-path precision. The model scenario tests version-path recall and
 contains `LOT-002`, a delivered six-unit LOT whose decision was delayed and backfilled after its
@@ -25,7 +25,10 @@ The route-to-model mapping exists on DataHub MLModel entities:
 `MLModel lifecycle + custom properties → inference route → decision rows → LOT → inventory → shipment`
 
 Removing DataHub therefore removes governed deployment context, not SQL capability. The timestamp
-heuristic remains a third, deterministic reference condition.
+heuristic remains a third, deterministic reference condition. A declared leakage audit also tries
+13 frequency, recency, LOT-ID, unit-count, and prediction-distribution selectors. Ten model-route
+policies fail; three outcome-distribution policies guess the affected route. Those successes are
+published too: DataHub supplies authoritative model identity, not an impossible-to-guess secret.
 
 ## Safety boundary
 
@@ -44,6 +47,10 @@ heuristic remains a third, deterministic reference condition.
 - [`containment-plan-model.json`](containment-plan-model.json): `LOT-002` recall evidence.
 - [`time-only-baseline.json`](time-only-baseline.json): deterministic false positives and false
   negative.
+- [`adversarial-baselines.json`](adversarial-baselines.json): five named, deterministic
+  tables-only baselines.
+- [`leakage-audit.json`](leakage-audit.json): every declared selector policy, including failures
+  and the audit's stated limitation.
 - [`agent-context-live-smoke.json`](agent-context-live-smoke.json): live DataHub search, MLModel
   entity retrieval, and three-hop lineage.
 - [`deployment-context-live.json`](deployment-context-live.json): live self-hosted MLModel
@@ -54,5 +61,6 @@ heuristic remains a third, deterministic reference condition.
 - [`non-windows-clean-clone.json`](non-windows-clean-clone.json): fresh Debian/Python 3.11 clone
   with 46 tests, Ruff, fixture regeneration, baseline generation, and bash syntax all passing.
 
-Measured LLM comparison files are intentionally absent until both real agent profiles complete
-five identical-action-set runs. Test doubles are never presented as benchmark evidence.
+Measured LLM comparison files are intentionally absent until the real agent profiles run. Every
+completed run will be reported; exact 5/5 DataHub accuracy and stable selectors/action sets gate
+strong comparative wording, not inclusion in the result table.

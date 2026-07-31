@@ -26,7 +26,10 @@ demo: setup-demo
 	uv run streamlit run src/traceguard/streamlit_app.py
 
 baseline:
+	uv run python -m traceguard.containment INC-CAMERA-001 --output examples/containment-plan-camera.json
+	uv run python -m traceguard.containment INC-MODEL-001 --output examples/containment-plan-model.json
 	uv run python -m traceguard.benchmark
+	uv run python -m traceguard.adversarial_baselines
 
 measured-report:
 	uv run python -m traceguard.benchmark_report

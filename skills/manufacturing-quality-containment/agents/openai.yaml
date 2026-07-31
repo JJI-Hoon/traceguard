@@ -1,0 +1,4 @@
+interface:
+  display_name: "Manufacturing Quality Containment"
+  short_description: "Trace ML incidents to governed containment"
+  default_prompt: "Use $manufacturing-quality-containment to investigate this production ML quality incident and prepare a governed containment plan."

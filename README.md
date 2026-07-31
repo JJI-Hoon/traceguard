@@ -108,8 +108,8 @@ Its OpenAPI UI is available at `http://127.0.0.1:8090/docs`.
 
 ## LLM benchmark
 
-Set `OPENAI_API_KEY` locally. The default model is `gpt-5.6-sol` through the OpenAI Responses API.
-Run each measured profile separately:
+Set `OPENAI_API_KEY` locally. The default model is `gpt-5.6-sol` with medium reasoning effort
+through the OpenAI Responses API. Run each measured profile separately:
 
 ```shell
 uv run python -m traceguard.stability \
@@ -124,8 +124,9 @@ uv run python -m traceguard.benchmark_report
 ```
 
 The code marks scripted or fake backends `TEST_ONLY`; those results must not be presented as
-measured benchmark evidence. The report command also refuses non-measured evidence or any agent
-condition that does not reproduce the exact action set 5/5.
+measured benchmark evidence. The report includes every completed run, even when it is unstable or
+wrong. Exact 5/5 DataHub accuracy, stable selectors/action sets, and matched execution metadata
+gate strong comparative wording only; they never remove rows.
 
 ## Public evidence
 
@@ -145,6 +146,14 @@ condition that does not reproduce the exact action set 5/5.
   bash entrypoint syntax check.
 - [Time-window baseline](examples/time-only-baseline.json): eight camera false positives and one
   model-incident false negative.
+- [Adversarial tables-only baselines](examples/adversarial-baselines.json): five named selector
+  policies evaluated without using truth during selection.
+- [Leakage audit](examples/leakage-audit.json): the complete declared frequency, recency, LOT-ID,
+  unit-count, and prediction-distribution policies, including both failures and successful
+  statistical guesses.
+- [Manufacturing Quality Containment Skill](skills/manufacturing-quality-containment/SKILL.md):
+  a reusable DataHub workflow for lineage investigation, deterministic risk calculation,
+  fingerprint-bound approval, idempotent physical action, and verified graph write-back.
 - [Containment plans](examples/README.md): deterministic camera and model plans, fixture truth,
   and the evidence publication policy.
 - [DataHub Core issue evidence](https://github.com/datahub-project/datahub/issues/18607#issuecomment-5127283474)

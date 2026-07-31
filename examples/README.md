@@ -15,6 +15,9 @@
    the PRODUCTION MLModel to the opaque route used by runtime decisions.
 6. Open [`governed-writeback-live.json`](governed-writeback-live.json): five MCP mutations and three
    allow-listed GraphQL writes were executed against self-hosted DataHub Core.
+7. Open [`leakage-audit.json`](leakage-audit.json): all 13 declared model-route heuristics are
+   shown. Ten fail and three outcome-distribution policies guess correctly; neither result is
+   suppressed.
 
 For an answer-first evidence map, see [`judge-summary.md`](judge-summary.md).
 
@@ -43,6 +46,9 @@ Current verified artifacts:
 - `containment-plan-model.json`: includes the backfilled `LOT-002` outside the production window.
 - `time-only-baseline.json`: deterministic third condition with false positives and a model-scenario
   false negative.
+- `adversarial-baselines.json`: five publishable deterministic selector baselines.
+- `leakage-audit.json`: the complete declared frequency, recency, LOT-ID, unit-count, and
+  prediction-distribution audit.
 - `ui-e2e-smoke.json`: browser-verified Streamlit path across both incident views, human
   approval, Mock MES execution, and governed DataHub write-back.
 - `non-windows-clean-clone.json`: fresh Debian/Python 3.11 public-clone verification for
@@ -58,12 +64,14 @@ The generator also writes deterministic v1 and v2 logistic-regression artifacts 
 
 Measured `stability-datahub.json`, `stability-tables-only.json`, full agent traces, approval
 records, and write-back receipts are added only after real backend execution. Scripted test
-backends are labeled `TEST_ONLY` and must not be published as measured evidence.
+backends are labeled `TEST_ONLY`. Completed results are never suppressed: exact 5/5 DataHub
+accuracy gates strong public wording rather than row publication.
 
 | Claim | Status | Evidence |
 |---|---|---|
 | Deterministic minimum containment | VERIFIED | `containment-plan-*.json` |
 | Timestamp baseline misses `LOT-002` | VERIFIED | `time-only-baseline.json` |
+| Declared single-statistic leakage audit | VERIFIED | `leakage-audit.json` |
 | Self-hosted DataHub read path | VERIFIED | `agent-context-live-smoke.json` |
 | DataHub-only production route mapping | VERIFIED | `deployment-context-live.json` |
 | Eight-operation governed write-back | VERIFIED | `governed-writeback-live.json` |

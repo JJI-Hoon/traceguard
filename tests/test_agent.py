@@ -30,6 +30,7 @@ class FakeCatalog:
 class ScriptedBackend:
     name = "SCRIPTED_TEST_BACKEND"
     model = "scripted"
+    reasoning_effort = "medium"
 
     def __init__(self, script):
         self.script = iter(script)
@@ -48,6 +49,12 @@ class ScriptedBackend:
                 },
             ),
             tool_calls=(call,),
+            usage={
+                "input_tokens": 10,
+                "output_tokens": 4,
+                "total_tokens": 14,
+                "output_tokens_details": {"reasoning_tokens": 2},
+            },
         )
 
 
@@ -185,6 +192,18 @@ def test_same_agent_loop_runs_both_profiles_and_engine_evaluates_after_submissio
         assert metrics.exact_action_set_match is True
         assert execution.investigation.backend == "SCRIPTED_TEST_BACKEND"
         assert execution.condition_run.execution_backend == "SCRIPTED_TEST_BACKEND"
+        assert execution.investigation.execution_metadata["reasoning_effort"] == "medium"
+        assert execution.investigation.execution_metadata["usage"]["totals"] == {
+            "input_tokens": 10,
+            "output_tokens": 4,
+            "total_tokens": 14,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "reasoning_output_tokens": 2,
+        }
+        assert len(
+            execution.investigation.execution_metadata["system_prompt_sha256"]
+        ) == 64
         assert backend.seen_tool_names[0] >= {"submit_investigation"}
 
 

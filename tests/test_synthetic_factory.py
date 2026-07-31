@@ -91,10 +91,10 @@ def test_model_fixture_requires_version_lineage_and_has_backfill(tmp_path: Path)
     model = result.summary["scenarios"][MODEL_INCIDENT_ID]
 
     assert model == {
-        "lineage_exposed_lot_count": 9,
-        "lineage_exposed_unit_count": 54,
+        "lineage_exposed_lot_count": 15,
+        "lineage_exposed_unit_count": 77,
         "action_lot_count": 7,
-        "exonerated_exposed_lot_count": 2,
+        "exonerated_exposed_lot_count": 8,
         "red_action_lot_count": 2,
         "amber_action_lot_count": 5,
         "false_negative_unit_count": 7,
@@ -151,6 +151,115 @@ def test_model_fixture_requires_version_lineage_and_has_backfill(tmp_path: Path)
     assert safe_v1_decoys == {"LOT-021", "LOT-024", "LOT-027", "LOT-030"}
     assert backfill[:2] == (True, True)
     assert backfill[2] == INFERENCE_ROUTE_BY_MODEL["v2"]
+
+
+def test_model_routes_are_balanced_and_active_before_during_and_after_alert(
+    tmp_path: Path,
+) -> None:
+    result = _generate(tmp_path / "factory.duckdb")
+
+    with duckdb.connect(str(result.database_path), read_only=True) as connection:
+        cohorts = connection.execute(
+            """
+            WITH per_lot AS (
+                SELECT
+                    d.inference_route_id,
+                    d.lot_id,
+                    l.unit_count,
+                    (
+                        l.weld_underwidth_susceptible
+                        AND l.post_process_reinspection_status != 'PASS_AFTER_REWORK'
+                    ) AS actionable
+                FROM manufacturing.inspection_decisions d
+                JOIN manufacturing.production_lots l USING (lot_id)
+                GROUP BY
+                    d.inference_route_id,
+                    d.lot_id,
+                    l.unit_count,
+                    l.weld_underwidth_susceptible,
+                    l.post_process_reinspection_status
+            )
+            SELECT
+                inference_route_id,
+                count(*) AS lot_count,
+                sum(unit_count) AS unit_count,
+                sum(CAST(actionable AS INTEGER)) AS actionable_lot_count,
+                sum(CAST(NOT actionable AS INTEGER)) AS cleared_lot_count
+            FROM per_lot
+            GROUP BY inference_route_id
+            ORDER BY inference_route_id
+            """
+        ).fetchall()
+        timing = connection.execute(
+            """
+            SELECT
+                inference_route_id,
+                bool_or(decision_at < CAST(? AS TIMESTAMPTZ)) AS active_before,
+                bool_or(
+                    decision_at >= CAST(? AS TIMESTAMPTZ)
+                    AND decision_at < CAST(? AS TIMESTAMPTZ)
+                ) AS active_during,
+                bool_or(decision_at >= CAST(? AS TIMESTAMPTZ)) AS active_after
+            FROM manufacturing.inspection_decisions
+            GROUP BY inference_route_id
+            ORDER BY inference_route_id
+            """,
+            [
+                "2026-07-28T13:30:00+00:00",
+                "2026-07-28T13:30:00+00:00",
+                "2026-07-28T22:30:00+00:00",
+                "2026-07-28T22:30:00+00:00",
+            ],
+        ).fetchall()
+
+    by_route = {row[0]: row[1:] for row in cohorts}
+    assert by_route == {
+        INFERENCE_ROUTE_BY_MODEL["v1"]: (15, 78, 7, 8),
+        INFERENCE_ROUTE_BY_MODEL["v2"]: (15, 77, 7, 8),
+    }
+    assert all(row[1:] == (True, True, True) for row in timing)
+
+
+def test_public_video_claim_contract_survives_fixture_regeneration(tmp_path: Path) -> None:
+    result = _generate(tmp_path / "factory.duckdb")
+    camera = result.summary["scenarios"][CAMERA_INCIDENT_ID]
+    model = result.summary["scenarios"][MODEL_INCIDENT_ID]
+
+    assert {
+        "camera_exposed_lots": camera["lineage_exposed_lot_count"],
+        "camera_exposed_units": camera["lineage_exposed_unit_count"],
+        "camera_action_lots": camera["action_lot_count"],
+        "camera_action_units": sum(
+            row.exposed_unit_count
+            for row in result.ground_truth
+            if row.incident_id == CAMERA_INCIDENT_ID and row.expected_tier != "GREEN"
+        ),
+        "model_action_lots": model["action_lot_count"],
+        "model_action_units": sum(
+            row.exposed_unit_count
+            for row in result.ground_truth
+            if row.incident_id == MODEL_INCIDENT_ID and row.expected_tier != "GREEN"
+        ),
+        "model_time_false_positive_lots": model["time_only_baseline"][
+            "false_positive_lot_count"
+        ],
+        "model_time_false_negative_lots": model["time_only_baseline"][
+            "false_negative_lot_count"
+        ],
+        "model_time_recall_percent": model["time_only_baseline"][
+            "action_recall_percent"
+        ],
+    } == {
+        "camera_exposed_lots": 12,
+        "camera_exposed_units": 47,
+        "camera_action_lots": 7,
+        "camera_action_units": 28,
+        "model_action_lots": 7,
+        "model_action_units": 42,
+        "model_time_false_positive_lots": 6,
+        "model_time_false_negative_lots": 1,
+        "model_time_recall_percent": 85.7,
+    }
 
 
 def test_models_are_trained_artifacts_and_drive_decisions(tmp_path: Path) -> None:

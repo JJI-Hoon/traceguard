@@ -21,5 +21,11 @@ uv run python -m traceguard.synthetic_factory --overwrite
 uv run python -m traceguard.mcp_contract
 uv run python -m traceguard.day0_live_smoke
 uv run python -m traceguard.day0_verify
+uv run python -m traceguard.containment \
+  INC-CAMERA-001 --output examples/containment-plan-camera.json
+uv run python -m traceguard.containment \
+  INC-MODEL-001 --output examples/containment-plan-model.json
+uv run python -m traceguard.benchmark
+uv run python -m traceguard.adversarial_baselines
 uv run pytest
 uv run ruff check .

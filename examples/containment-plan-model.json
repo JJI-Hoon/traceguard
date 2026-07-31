@@ -12,18 +12,19 @@
   "decisions": [
     {
       "lot_id": "LOT-001",
-      "exposure_status": "NOT_EXPOSED",
+      "exposure_status": "EXPOSED_EXONERATED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
-      "unit_count": 6,
-      "exposed_unit_count": 0,
+      "unit_count": 4,
+      "exposed_unit_count": 4,
       "action_unit_count": 0,
       "shipment_ids": [],
       "shipment_statuses": [],
-      "exoneration_reason": null,
-      "rationale": "Outside the incident-specific exposure path.",
+      "exoneration_reason": "PASSED_POST_PROCESS_REINSPECTION",
+      "rationale": "Exposed, but downstream QMS evidence clears the LOT.",
       "evidence": [
-        "LINEAGE_NOT_EXPOSED"
+        "LINEAGE_EXPOSED",
+        "POST_PROCESS_REINSPECTION=PASS_AFTER_REWORK"
       ]
     },
     {
@@ -51,18 +52,19 @@
     },
     {
       "lot_id": "LOT-003",
-      "exposure_status": "NOT_EXPOSED",
+      "exposure_status": "EXPOSED_EXONERATED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
-      "unit_count": 6,
-      "exposed_unit_count": 0,
+      "unit_count": 5,
+      "exposed_unit_count": 5,
       "action_unit_count": 0,
       "shipment_ids": [],
       "shipment_statuses": [],
-      "exoneration_reason": null,
-      "rationale": "Outside the incident-specific exposure path.",
+      "exoneration_reason": "PASSED_POST_PROCESS_REINSPECTION",
+      "rationale": "Exposed, but downstream QMS evidence clears the LOT.",
       "evidence": [
-        "LINEAGE_NOT_EXPOSED"
+        "LINEAGE_EXPOSED",
+        "POST_PROCESS_REINSPECTION=PASS_AFTER_REWORK"
       ]
     },
     {
@@ -107,18 +109,19 @@
     },
     {
       "lot_id": "LOT-006",
-      "exposure_status": "NOT_EXPOSED",
+      "exposure_status": "EXPOSED_EXONERATED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
-      "unit_count": 6,
-      "exposed_unit_count": 0,
+      "unit_count": 5,
+      "exposed_unit_count": 5,
       "action_unit_count": 0,
       "shipment_ids": [],
       "shipment_statuses": [],
-      "exoneration_reason": null,
-      "rationale": "Outside the incident-specific exposure path.",
+      "exoneration_reason": "PASSED_POST_PROCESS_REINSPECTION",
+      "rationale": "Exposed, but downstream QMS evidence clears the LOT.",
       "evidence": [
-        "LINEAGE_NOT_EXPOSED"
+        "LINEAGE_EXPOSED",
+        "POST_PROCESS_REINSPECTION=PASS_AFTER_REWORK"
       ]
     },
     {
@@ -211,11 +214,11 @@
     },
     {
       "lot_id": "LOT-012",
-      "exposure_status": "NOT_EXPOSED",
+      "exposure_status": "EXPOSED_EXONERATED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
       "unit_count": 4,
-      "exposed_unit_count": 0,
+      "exposed_unit_count": 4,
       "action_unit_count": 0,
       "shipment_ids": [
         "SHIP-003"
@@ -223,74 +226,79 @@
       "shipment_statuses": [
         "DISPATCHED"
       ],
-      "exoneration_reason": null,
-      "rationale": "Outside the incident-specific exposure path.",
+      "exoneration_reason": "PASSED_POST_PROCESS_REINSPECTION",
+      "rationale": "Exposed, but downstream QMS evidence clears the LOT.",
       "evidence": [
-        "LINEAGE_NOT_EXPOSED"
+        "LINEAGE_EXPOSED",
+        "POST_PROCESS_REINSPECTION=PASS_AFTER_REWORK"
       ]
     },
     {
       "lot_id": "LOT-013",
-      "exposure_status": "NOT_EXPOSED",
+      "exposure_status": "EXPOSED_EXONERATED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
       "unit_count": 4,
-      "exposed_unit_count": 0,
+      "exposed_unit_count": 4,
       "action_unit_count": 0,
       "shipment_ids": [],
       "shipment_statuses": [],
-      "exoneration_reason": null,
-      "rationale": "Outside the incident-specific exposure path.",
+      "exoneration_reason": "PASSED_POST_PROCESS_REINSPECTION",
+      "rationale": "Exposed, but downstream QMS evidence clears the LOT.",
       "evidence": [
-        "LINEAGE_NOT_EXPOSED"
+        "LINEAGE_EXPOSED",
+        "POST_PROCESS_REINSPECTION=PASS_AFTER_REWORK"
       ]
     },
     {
       "lot_id": "LOT-014",
-      "exposure_status": "NOT_EXPOSED",
+      "exposure_status": "EXPOSED_EXONERATED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
-      "unit_count": 6,
-      "exposed_unit_count": 0,
+      "unit_count": 5,
+      "exposed_unit_count": 5,
       "action_unit_count": 0,
       "shipment_ids": [],
       "shipment_statuses": [],
-      "exoneration_reason": null,
-      "rationale": "Outside the incident-specific exposure path.",
+      "exoneration_reason": "PASSED_POST_PROCESS_REINSPECTION",
+      "rationale": "Exposed, but downstream QMS evidence clears the LOT.",
       "evidence": [
-        "LINEAGE_NOT_EXPOSED"
+        "LINEAGE_EXPOSED",
+        "POST_PROCESS_REINSPECTION=PASS_AFTER_REWORK"
       ]
     },
     {
       "lot_id": "LOT-015",
-      "exposure_status": "NOT_EXPOSED",
+      "exposure_status": "EXPOSED_EXONERATED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
       "unit_count": 4,
-      "exposed_unit_count": 0,
+      "exposed_unit_count": 4,
       "action_unit_count": 0,
       "shipment_ids": [],
       "shipment_statuses": [],
-      "exoneration_reason": null,
-      "rationale": "Outside the incident-specific exposure path.",
+      "exoneration_reason": "PASSED_POST_PROCESS_REINSPECTION",
+      "rationale": "Exposed, but downstream QMS evidence clears the LOT.",
       "evidence": [
-        "LINEAGE_NOT_EXPOSED"
+        "LINEAGE_EXPOSED",
+        "POST_PROCESS_REINSPECTION=PASS_AFTER_REWORK"
       ]
     },
     {
       "lot_id": "LOT-016",
-      "exposure_status": "NOT_EXPOSED",
+      "exposure_status": "EXPOSED_EXONERATED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
       "unit_count": 4,
-      "exposed_unit_count": 0,
+      "exposed_unit_count": 4,
       "action_unit_count": 0,
       "shipment_ids": [],
       "shipment_statuses": [],
-      "exoneration_reason": null,
-      "rationale": "Outside the incident-specific exposure path.",
+      "exoneration_reason": "PRODUCT_NOT_SUSCEPTIBLE",
+      "rationale": "Exposed, but the product cannot experience weld underwidth.",
       "evidence": [
-        "LINEAGE_NOT_EXPOSED"
+        "LINEAGE_EXPOSED",
+        "PRODUCT_WELD_UNDERWIDTH_SUSCEPTIBLE=false"
       ]
     },
     {
@@ -372,7 +380,7 @@
       "exposure_status": "NOT_EXPOSED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
-      "unit_count": 6,
+      "unit_count": 7,
       "exposed_unit_count": 0,
       "action_unit_count": 0,
       "shipment_ids": [],
@@ -488,7 +496,7 @@
       "exposure_status": "NOT_EXPOSED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
-      "unit_count": 6,
+      "unit_count": 7,
       "exposed_unit_count": 0,
       "action_unit_count": 0,
       "shipment_ids": [],
@@ -501,11 +509,11 @@
     },
     {
       "lot_id": "LOT-028",
-      "exposure_status": "EXPOSED_EXONERATED",
+      "exposure_status": "NOT_EXPOSED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
       "unit_count": 6,
-      "exposed_unit_count": 6,
+      "exposed_unit_count": 0,
       "action_unit_count": 0,
       "shipment_ids": [
         "SHIP-003"
@@ -513,28 +521,26 @@
       "shipment_statuses": [
         "DISPATCHED"
       ],
-      "exoneration_reason": "PASSED_POST_PROCESS_REINSPECTION",
-      "rationale": "Exposed, but downstream QMS evidence clears the LOT.",
+      "exoneration_reason": null,
+      "rationale": "Outside the incident-specific exposure path.",
       "evidence": [
-        "LINEAGE_EXPOSED",
-        "POST_PROCESS_REINSPECTION=PASS_AFTER_REWORK"
+        "LINEAGE_NOT_EXPOSED"
       ]
     },
     {
       "lot_id": "LOT-029",
-      "exposure_status": "EXPOSED_EXONERATED",
+      "exposure_status": "NOT_EXPOSED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
-      "unit_count": 6,
-      "exposed_unit_count": 6,
+      "unit_count": 7,
+      "exposed_unit_count": 0,
       "action_unit_count": 0,
       "shipment_ids": [],
       "shipment_statuses": [],
-      "exoneration_reason": "PRODUCT_NOT_SUSCEPTIBLE",
-      "rationale": "Exposed, but the product cannot experience weld underwidth.",
+      "exoneration_reason": null,
+      "rationale": "Outside the incident-specific exposure path.",
       "evidence": [
-        "LINEAGE_EXPOSED",
-        "PRODUCT_WELD_UNDERWIDTH_SUSCEPTIBLE=false"
+        "LINEAGE_NOT_EXPOSED"
       ]
     },
     {
@@ -542,7 +548,7 @@
       "exposure_status": "NOT_EXPOSED",
       "risk_tier": "GREEN",
       "action_type": "RELEASE",
-      "unit_count": 6,
+      "unit_count": 8,
       "exposed_unit_count": 0,
       "action_unit_count": 0,
       "shipment_ids": [],
@@ -556,15 +562,15 @@
   ],
   "summary": {
     "total_lot_count": 30,
-    "exposed_lot_count": 9,
-    "exposed_unit_count": 54,
+    "exposed_lot_count": 15,
+    "exposed_unit_count": 77,
     "action_lot_count": 7,
     "action_unit_count": 42,
     "red_lot_count": 2,
     "red_unit_count": 12,
     "amber_lot_count": 5,
     "amber_unit_count": 30,
-    "exonerated_lot_count": 2,
-    "exonerated_unit_count": 12
+    "exonerated_lot_count": 8,
+    "exonerated_unit_count": 35
   }
 }

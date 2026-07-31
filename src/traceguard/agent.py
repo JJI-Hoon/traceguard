@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -49,7 +50,7 @@ Finish by calling submit_investigation exactly once with:
 INCIDENT_ALERTS = {
     "INC-CAMERA-001": (
         "A lighting and calibration drift alert fired for camera CAM-WELD-01 during "
-        "2026-07-28 02:15–13:30 UTC. Determine which recorded camera calibration fed the "
+        "2026-07-28 02:15 to 13:30 UTC. Determine which recorded camera calibration fed the "
         "AI inspection decisions. Other cameras were active in the same period."
     ),
     "INC-MODEL-001": (
@@ -72,6 +73,7 @@ class BackendTurn:
     output_items: tuple[dict[str, Any], ...]
     tool_calls: tuple[ToolCall, ...]
     output_text: str = ""
+    usage: dict[str, Any] | None = None
 
 
 class ModelBackend(Protocol):
@@ -113,6 +115,7 @@ class InvestigationResult:
     summary: str
     backend: str
     model: str | None
+    execution_metadata: dict[str, Any]
     tool_calls: tuple[dict[str, Any], ...]
 
 
@@ -418,6 +421,16 @@ class OpenAIResponsesBackend:
         from openai import OpenAI
 
         self.model = model or os.getenv("OPENAI_MODEL", "gpt-5.6-sol")
+        self.reasoning_effort = os.getenv("OPENAI_REASONING_EFFORT", "medium")
+        if self.reasoning_effort not in {
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+        }:
+            raise ValueError("OPENAI_REASONING_EFFORT is not supported")
         self.client = OpenAI()
 
     def respond(
@@ -432,7 +445,7 @@ class OpenAIResponsesBackend:
             instructions=instructions,
             input=input_items,
             tools=tools,
-            reasoning={"effort": "low"},
+            reasoning={"effort": self.reasoning_effort},
             text={"verbosity": "low"},
             store=False,
         )
@@ -452,7 +465,40 @@ class OpenAIResponsesBackend:
             output_items=output_items,
             tool_calls=calls,
             output_text=response.output_text,
+            usage=(
+                response.usage.model_dump(mode="json", exclude_none=True)
+                if response.usage is not None
+                else None
+            ),
         )
+
+
+def _canonical_sha256(payload: Any) -> str:
+    encoded = json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _aggregate_usage(turns: list[dict[str, Any]]) -> dict[str, Any]:
+    total_fields = ("input_tokens", "output_tokens", "total_tokens")
+    detail_fields = {
+        "cached_input_tokens": ("input_tokens_details", "cached_tokens"),
+        "cache_write_input_tokens": ("input_tokens_details", "cache_write_tokens"),
+        "reasoning_output_tokens": ("output_tokens_details", "reasoning_tokens"),
+    }
+    totals = {
+        field: sum(int(turn.get(field, 0) or 0) for turn in turns)
+        for field in total_fields
+    }
+    for output_field, (section, field) in detail_fields.items():
+        totals[output_field] = sum(
+            int((turn.get(section) or {}).get(field, 0) or 0) for turn in turns
+        )
+    return {"turns": turns, "totals": totals}
 
 
 class InvestigationAgent:
@@ -473,23 +519,27 @@ class InvestigationAgent:
     def investigate(self, incident: IncidentSpec) -> InvestigationResult:
         registry = {tool.name: tool for tool in self.tools}
         schemas = [tool.responses_schema() for tool in (*self.tools, SUBMIT_TOOL)]
+        incident_prompt = (
+            f"Incident ID: {incident.incident_id}\n"
+            f"Scenario: {incident.scenario_type}\n"
+            f"Alert: {INCIDENT_ALERTS[incident.incident_id]}"
+        )
         input_items: list[dict[str, Any]] = [
             {
                 "role": "user",
-                "content": (
-                    f"Incident ID: {incident.incident_id}\n"
-                    f"Scenario: {incident.scenario_type}\n"
-                    f"Alert: {INCIDENT_ALERTS[incident.incident_id]}"
-                ),
+                "content": incident_prompt,
             }
         ]
         trace: list[dict[str, Any]] = []
+        usage_turns: list[dict[str, Any]] = []
         for _turn_index in range(1, self.max_turns + 1):
             turn = self.backend.respond(
                 instructions=SYSTEM_INSTRUCTIONS,
                 input_items=input_items,
                 tools=schemas,
             )
+            if turn.usage is not None:
+                usage_turns.append(turn.usage)
             input_items.extend(turn.output_items)
             if not turn.tool_calls:
                 raise RuntimeError("Agent returned no tool call before submitting investigation")
@@ -508,6 +558,25 @@ class InvestigationAgent:
                         summary=result["summary"],
                         backend=self.backend.name,
                         model=getattr(self.backend, "model", None),
+                        execution_metadata={
+                            "model": getattr(self.backend, "model", None),
+                            "reasoning_effort": getattr(
+                                self.backend,
+                                "reasoning_effort",
+                                None,
+                            ),
+                            "system_prompt_sha256": _canonical_sha256(
+                                SYSTEM_INSTRUCTIONS
+                            ),
+                            "incident_prompt_sha256": _canonical_sha256(
+                                incident_prompt
+                            ),
+                            "tool_schema_sha256": _canonical_sha256(schemas),
+                            "tool_names": [schema["name"] for schema in schemas],
+                            "max_turns": self.max_turns,
+                            "completed_turns": _turn_index,
+                            "usage": _aggregate_usage(usage_turns),
+                        },
                         tool_calls=tuple(trace),
                     )
                 tool = registry.get(call.name)

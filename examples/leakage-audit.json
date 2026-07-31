@@ -1,0 +1,1153 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_status": "MEASURED_DETERMINISTIC",
+  "selection_truth_isolation": "Policies select from runtime DuckDB statistics before benchmark truth is loaded for scoring.",
+  "scope": "Declared directional single-statistic heuristics. This is not a proof that no possible tables-only heuristic can recover the selector by chance.",
+  "honesty_note": "Outcome-distribution policies can guess the affected route in this fixture. Runtime tables still do not provide the governed route-to-model mapping; DataHub supplies authoritative identity rather than a statistical guess.",
+  "summary": {
+    "model_policy_count": 13,
+    "exact_model_policy_count": 3,
+    "exact_model_policy_ids": [
+      "LOWEST_DEFECT_RATE_ROUTE",
+      "HIGHEST_AVERAGE_DEFECT_PROBABILITY_ROUTE",
+      "LOWEST_MAXIMUM_DEFECT_PROBABILITY_ROUTE"
+    ],
+    "non_exact_model_policy_count": 10
+  },
+  "results": [
+    {
+      "policy": {
+        "policy_id": "DOMINANT_CAMERA_CONFIGURATION",
+        "incident_id": "INC-CAMERA-001",
+        "selector_type": "CAMERA_CALIBRATION",
+        "statistic": "row_count",
+        "direction": "MAX",
+        "rationale": "Select the camera/calibration pair with the most observations in the alert window.",
+        "publish_as_baseline": true
+      },
+      "selected_selector_value": "CAM-WELD-01|CAL-DRIFT-2026-07-28",
+      "selected_statistic_value": 47,
+      "run": {
+        "condition": "DOMINANT_CAMERA_CONFIGURATION",
+        "incident_id": "INC-CAMERA-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-004",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-005",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-007",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-008",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-009",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-010",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-011",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MAX(row_count)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "DOMINANT_CAMERA_CONFIGURATION",
+        "incident_id": "INC-CAMERA-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 7,
+        "false_positive_lot_count": 0,
+        "false_negative_lot_count": 0,
+        "action_lot_recall_percent": 100.0,
+        "action_lot_precision_percent": 100.0,
+        "exact_action_set_match": true,
+        "predicted_action_unit_count": 28
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "MOST_FREQUENT_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "row_count",
+        "direction": "MAX",
+        "rationale": "Select the route with the most decision rows.",
+        "publish_as_baseline": true
+      },
+      "selected_selector_value": "route-7f3a",
+      "selected_statistic_value": 78,
+      "run": {
+        "condition": "MOST_FREQUENT_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-004",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-005",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-007",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-008",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-009",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-010",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-011",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MAX(row_count)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "MOST_FREQUENT_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 0,
+        "false_positive_lot_count": 7,
+        "false_negative_lot_count": 7,
+        "action_lot_recall_percent": 0.0,
+        "action_lot_precision_percent": 0.0,
+        "exact_action_set_match": false,
+        "predicted_action_unit_count": 28
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "MOST_LOTS_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "distinct_lot_count",
+        "direction": "MAX",
+        "rationale": "Select the route touching the most distinct LOTs.",
+        "publish_as_baseline": false
+      },
+      "selected_selector_value": "route-7f3a",
+      "selected_statistic_value": 15,
+      "run": {
+        "condition": "MOST_LOTS_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-004",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-005",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-007",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-008",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-009",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-010",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-011",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MAX(distinct_lot_count)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "MOST_LOTS_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 0,
+        "false_positive_lot_count": 7,
+        "false_negative_lot_count": 7,
+        "action_lot_recall_percent": 0.0,
+        "action_lot_precision_percent": 0.0,
+        "exact_action_set_match": false,
+        "predicted_action_unit_count": 28
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "RECENTLY_INTRODUCED_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "first_decision_at",
+        "direction": "MAX",
+        "rationale": "Treat the route whose first observed decision is latest as the suspect deployment.",
+        "publish_as_baseline": true
+      },
+      "selected_selector_value": "route-7f3a",
+      "selected_statistic_value": 1785204943.0,
+      "run": {
+        "condition": "RECENTLY_INTRODUCED_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-004",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-005",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-007",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-008",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-009",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-010",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-011",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MAX(first_decision_at)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "RECENTLY_INTRODUCED_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 0,
+        "false_positive_lot_count": 7,
+        "false_negative_lot_count": 7,
+        "action_lot_recall_percent": 0.0,
+        "action_lot_precision_percent": 0.0,
+        "exact_action_set_match": false,
+        "predicted_action_unit_count": 28
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "MOST_RECENTLY_ACTIVE_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "last_decision_at",
+        "direction": "MAX",
+        "rationale": "Select the route with the latest observed decision.",
+        "publish_as_baseline": false
+      },
+      "selected_selector_value": "route-7f3a",
+      "selected_statistic_value": 1785278108.0,
+      "run": {
+        "condition": "MOST_RECENTLY_ACTIVE_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-004",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-005",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-007",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-008",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-009",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-010",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-011",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MAX(last_decision_at)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "MOST_RECENTLY_ACTIVE_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 0,
+        "false_positive_lot_count": 7,
+        "false_negative_lot_count": 7,
+        "action_lot_recall_percent": 0.0,
+        "action_lot_precision_percent": 0.0,
+        "exact_action_set_match": false,
+        "predicted_action_unit_count": 28
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "HIGHEST_AVERAGE_LOT_ID_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "average_lot_number",
+        "direction": "MAX",
+        "rationale": "Use the route concentrated in numerically newer LOT identifiers.",
+        "publish_as_baseline": true
+      },
+      "selected_selector_value": "route-7f3a",
+      "selected_statistic_value": 16.533333333333335,
+      "run": {
+        "condition": "HIGHEST_AVERAGE_LOT_ID_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-004",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-005",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-007",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-008",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-009",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-010",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-011",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MAX(average_lot_number)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "HIGHEST_AVERAGE_LOT_ID_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 0,
+        "false_positive_lot_count": 7,
+        "false_negative_lot_count": 7,
+        "action_lot_recall_percent": 0.0,
+        "action_lot_precision_percent": 0.0,
+        "exact_action_set_match": false,
+        "predicted_action_unit_count": 28
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "HIGHEST_MEDIAN_LOT_ID_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "median_lot_number",
+        "direction": "MAX",
+        "rationale": "Use the route with the highest median LOT identifier.",
+        "publish_as_baseline": false
+      },
+      "selected_selector_value": "route-7f3a",
+      "selected_statistic_value": 17.0,
+      "run": {
+        "condition": "HIGHEST_MEDIAN_LOT_ID_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-004",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-005",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-007",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-008",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-009",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-010",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-011",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MAX(median_lot_number)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "HIGHEST_MEDIAN_LOT_ID_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 0,
+        "false_positive_lot_count": 7,
+        "false_negative_lot_count": 7,
+        "action_lot_recall_percent": 0.0,
+        "action_lot_precision_percent": 0.0,
+        "exact_action_set_match": false,
+        "predicted_action_unit_count": 28
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "HIGHEST_MINIMUM_LOT_ID_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "minimum_lot_number",
+        "direction": "MAX",
+        "rationale": "Use the route whose earliest LOT identifier is newest.",
+        "publish_as_baseline": false
+      },
+      "selected_selector_value": "route-7f3a",
+      "selected_statistic_value": 4,
+      "run": {
+        "condition": "HIGHEST_MINIMUM_LOT_ID_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-004",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-005",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-007",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-008",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-009",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-010",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-011",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MAX(minimum_lot_number)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "HIGHEST_MINIMUM_LOT_ID_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 0,
+        "false_positive_lot_count": 7,
+        "false_negative_lot_count": 7,
+        "action_lot_recall_percent": 0.0,
+        "action_lot_precision_percent": 0.0,
+        "exact_action_set_match": false,
+        "predicted_action_unit_count": 28
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "HIGHEST_MAXIMUM_LOT_ID_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "maximum_lot_number",
+        "direction": "MAX",
+        "rationale": "Use the route containing the newest LOT identifier.",
+        "publish_as_baseline": false
+      },
+      "selected_selector_value": "route-7f3a",
+      "selected_statistic_value": 30,
+      "run": {
+        "condition": "HIGHEST_MAXIMUM_LOT_ID_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-004",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-005",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-007",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-008",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-009",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-010",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-011",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MAX(maximum_lot_number)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "HIGHEST_MAXIMUM_LOT_ID_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 0,
+        "false_positive_lot_count": 7,
+        "false_negative_lot_count": 7,
+        "action_lot_recall_percent": 0.0,
+        "action_lot_precision_percent": 0.0,
+        "exact_action_set_match": false,
+        "predicted_action_unit_count": 28
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "HIGHEST_AVERAGE_UNIT_COUNT_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "average_lot_unit_count",
+        "direction": "MAX",
+        "rationale": "Use the route whose LOTs have the largest average unit count.",
+        "publish_as_baseline": false
+      },
+      "selected_selector_value": "route-7f3a",
+      "selected_statistic_value": 5.2,
+      "run": {
+        "condition": "HIGHEST_AVERAGE_UNIT_COUNT_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-004",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-005",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-007",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-008",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-009",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-010",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-011",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MAX(average_lot_unit_count)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "HIGHEST_AVERAGE_UNIT_COUNT_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 0,
+        "false_positive_lot_count": 7,
+        "false_negative_lot_count": 7,
+        "action_lot_recall_percent": 0.0,
+        "action_lot_precision_percent": 0.0,
+        "exact_action_set_match": false,
+        "predicted_action_unit_count": 28
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "LATEST_PRODUCTION_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "latest_lot_started_at",
+        "direction": "MAX",
+        "rationale": "Use the route attached to the most recently started LOT.",
+        "publish_as_baseline": false
+      },
+      "selected_selector_value": "route-7f3a",
+      "selected_statistic_value": 1785275100.0,
+      "run": {
+        "condition": "LATEST_PRODUCTION_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-004",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-005",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-007",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-008",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-009",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-010",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          },
+          {
+            "lot_id": "LOT-011",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 4
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MAX(latest_lot_started_at)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "LATEST_PRODUCTION_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 0,
+        "false_positive_lot_count": 7,
+        "false_negative_lot_count": 7,
+        "action_lot_recall_percent": 0.0,
+        "action_lot_precision_percent": 0.0,
+        "exact_action_set_match": false,
+        "predicted_action_unit_count": 28
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "LOWEST_DEFECT_RATE_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "defect_rate_percent",
+        "direction": "MIN",
+        "rationale": "Treat the route with the lowest observed DEFECT rate as a silent-miss suspect.",
+        "publish_as_baseline": true
+      },
+      "selected_selector_value": "route-c91e",
+      "selected_statistic_value": 0.0,
+      "run": {
+        "condition": "LOWEST_DEFECT_RATE_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-002",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-019",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-020",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-022",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-023",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-025",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-026",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MIN(defect_rate_percent)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "LOWEST_DEFECT_RATE_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 7,
+        "false_positive_lot_count": 0,
+        "false_negative_lot_count": 0,
+        "action_lot_recall_percent": 100.0,
+        "action_lot_precision_percent": 100.0,
+        "exact_action_set_match": true,
+        "predicted_action_unit_count": 42
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "HIGHEST_AVERAGE_DEFECT_PROBABILITY_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "average_defect_probability",
+        "direction": "MAX",
+        "rationale": "Select the route with the highest mean defect probability.",
+        "publish_as_baseline": false
+      },
+      "selected_selector_value": "route-c91e",
+      "selected_statistic_value": 0.020045974025974026,
+      "run": {
+        "condition": "HIGHEST_AVERAGE_DEFECT_PROBABILITY_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-002",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-019",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-020",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-022",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-023",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-025",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-026",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MAX(average_defect_probability)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "HIGHEST_AVERAGE_DEFECT_PROBABILITY_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 7,
+        "false_positive_lot_count": 0,
+        "false_negative_lot_count": 0,
+        "action_lot_recall_percent": 100.0,
+        "action_lot_precision_percent": 100.0,
+        "exact_action_set_match": true,
+        "predicted_action_unit_count": 42
+      }
+    },
+    {
+      "policy": {
+        "policy_id": "LOWEST_MAXIMUM_DEFECT_PROBABILITY_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "selector_type": "INFERENCE_ROUTE",
+        "statistic": "maximum_defect_probability",
+        "direction": "MIN",
+        "rationale": "Treat a low probability ceiling as evidence of a silent detector.",
+        "publish_as_baseline": false
+      },
+      "selected_selector_value": "route-c91e",
+      "selected_statistic_value": 0.16834,
+      "run": {
+        "condition": "LOWEST_MAXIMUM_DEFECT_PROBABILITY_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "predictions": [
+          {
+            "lot_id": "LOT-002",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-019",
+            "predicted_tier": "RED",
+            "predicted_action": "RECALL_SHIPMENT",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-020",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-022",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-023",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-025",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          },
+          {
+            "lot_id": "LOT-026",
+            "predicted_tier": "AMBER",
+            "predicted_action": "CREATE_REINSPECTION",
+            "action_unit_count": 6
+          }
+        ],
+        "context_profile": [
+          "DuckDB runtime tables only",
+          "MIN(maximum_defect_probability)"
+        ],
+        "execution_backend": "DETERMINISTIC_PYTHON"
+      },
+      "metrics": {
+        "condition": "LOWEST_MAXIMUM_DEFECT_PROBABILITY_ROUTE",
+        "incident_id": "INC-MODEL-001",
+        "run_index": 1,
+        "truth_action_lot_count": 7,
+        "predicted_action_lot_count": 7,
+        "true_positive_lot_count": 7,
+        "false_positive_lot_count": 0,
+        "false_negative_lot_count": 0,
+        "action_lot_recall_percent": 100.0,
+        "action_lot_precision_percent": 100.0,
+        "exact_action_set_match": true,
+        "predicted_action_unit_count": 42
+      }
+    }
+  ]
+}
