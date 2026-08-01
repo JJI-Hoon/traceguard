@@ -1,16 +1,16 @@
-"""Attach a verified human narration package to the TraceGuard v4 picture lock.
+"""Attach a verified narration package to the TraceGuard v4 picture lock.
 
-The script refuses synthetic or undocumented voice packages.  It places eleven
-human WAV blocks on the locked 177-second timeline, masters speech, creates a
-clean-caption MP4, and creates a second MP4 with manually reviewed English
-captions burned in.
+The script accepts either documented human speech or disclosed AI-generated
+speech. It places eleven WAV blocks on the locked 177-second timeline, masters
+speech, creates a clean-caption MP4, and creates a second MP4 with manually
+reviewed English captions burned in.
 """
 
 from __future__ import annotations
 
 import argparse
+import struct
 import subprocess
-import wave
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -58,15 +58,40 @@ def run(command: list[str | Path]) -> None:
 
 
 def wav_properties(path: Path) -> tuple[int, int, int, float]:
-    with wave.open(str(path), "rb") as wav_file:
-        channels = wav_file.getnchannels()
-        sample_width = wav_file.getsampwidth()
-        sample_rate = wav_file.getframerate()
-        duration = wav_file.getnframes() / sample_rate
+    file_size = path.stat().st_size
+    channels: int | None = None
+    sample_width: int | None = None
+    sample_rate: int | None = None
+    byte_rate: int | None = None
+    data_size: int | None = None
+    with path.open("rb") as handle:
+        if handle.read(4) != b"RIFF":
+            raise ValueError(f"Not a RIFF WAV file: {path}")
+        handle.seek(12)
+        while handle.tell() + 8 <= file_size:
+            chunk_id = handle.read(4)
+            chunk_size = struct.unpack("<I", handle.read(4))[0]
+            payload_start = handle.tell()
+            if chunk_id == b"fmt ":
+                payload = handle.read(min(chunk_size, 40))
+                if len(payload) < 16:
+                    raise ValueError(f"Invalid fmt chunk: {path}")
+                channels = struct.unpack("<H", payload[2:4])[0]
+                sample_rate = struct.unpack("<I", payload[4:8])[0]
+                byte_rate = struct.unpack("<I", payload[8:12])[0]
+                sample_width = struct.unpack("<H", payload[14:16])[0] // 8
+            elif chunk_id == b"data":
+                remaining = max(0, file_size - payload_start)
+                data_size = remaining if chunk_size > remaining else chunk_size
+                break
+            handle.seek(payload_start + chunk_size + (chunk_size % 2))
+    if None in (channels, sample_width, sample_rate, byte_rate, data_size):
+        raise ValueError(f"Missing WAV metadata: {path}")
+    duration = data_size / byte_rate
     return channels, sample_width, sample_rate, duration
 
 
-def validate_voice_package() -> list[Path]:
+def validate_voice_package() -> tuple[list[Path], str]:
     if not PICTURE.exists():
         raise FileNotFoundError(f"Missing picture lock: {PICTURE}")
     if not CAPTIONS.exists():
@@ -74,20 +99,28 @@ def validate_voice_package() -> list[Path]:
 
     provenance = VOICE / "PROVENANCE.md"
     if not provenance.exists():
-        raise FileNotFoundError(f"Missing human-voice provenance: {provenance}")
+        raise FileNotFoundError(f"Missing voice provenance: {provenance}")
     record = provenance.read_text(encoding="utf-8").lower()
     provenance_lines = {line.strip().lstrip("- ") for line in record.splitlines()}
-    if "speaker: human" not in provenance_lines or "consent: yes" not in provenance_lines:
-        raise ValueError("PROVENANCE.md must contain both 'Speaker: human' and 'Consent: yes'.")
-    forbidden = ("speaker: ai", "text-to-speech", "voice clone", "synthetic voice")
-    if any(term in record for term in forbidden):
-        raise ValueError("The final v4 package cannot contain synthetic narration.")
+    if "speaker: human" in provenance_lines:
+        source = "human"
+        if "consent: yes" not in provenance_lines:
+            raise ValueError("Human narration requires 'Consent: yes' in PROVENANCE.md.")
+    elif "speaker: ai" in provenance_lines:
+        source = "ai"
+        required = {"disclosure: yes"}
+        if not required.issubset(provenance_lines):
+            raise ValueError("AI narration requires 'Disclosure: yes' in PROVENANCE.md.")
+        if "provider:" not in record or "model:" not in record or "voice:" not in record:
+            raise ValueError("AI narration provenance must name Provider, Model, and Voice.")
+    else:
+        raise ValueError("PROVENANCE.md must declare either 'Speaker: human' or 'Speaker: AI'.")
 
     paths: list[Path] = []
     for block in BLOCKS:
         path = VOICE / block.filename
         if not path.exists():
-            raise FileNotFoundError(f"Missing selected human take: {path}")
+            raise FileNotFoundError(f"Missing selected narration block: {path}")
         channels, sample_width, sample_rate, duration = wav_properties(path)
         if (channels, sample_width, sample_rate) != (1, 3, 48_000):
             raise ValueError(
@@ -102,11 +135,11 @@ def validate_voice_package() -> list[Path]:
         if duration < max(1.0, block.duration * 0.45):
             raise ValueError(f"{path.name} is implausibly short at {duration:.2f}s.")
         paths.append(path)
-    return paths
+    return paths, source
 
 
 def build_voice_timeline(paths: list[Path], music: Path | None) -> Path:
-    timeline = WORK / "human-voice-timeline.wav"
+    timeline = WORK / "narration-timeline.wav"
     inputs: list[str | Path] = []
     filters: list[str] = []
     labels: list[str] = []
@@ -138,10 +171,10 @@ def build_voice_timeline(paths: list[Path], music: Path | None) -> Path:
         )
         filters.append(
             "[spoken][bed]amix=inputs=2:duration=first:weights='1 0.18',"
-            "loudnorm=I=-16:TP=-1:LRA=8[master]"
+            "loudnorm=I=-16:TP=-1.5:LRA=8[master]"
         )
     else:
-        filters.append("[spoken]loudnorm=I=-16:TP=-1:LRA=8[master]")
+        filters.append("[spoken]loudnorm=I=-16:TP=-1.5:LRA=8[master]")
 
     run(
         [
@@ -277,7 +310,7 @@ def build_caption_review() -> Path:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Finalize TraceGuard v4 with human speech.")
+    parser = argparse.ArgumentParser(description="Finalize TraceGuard v4 with documented speech.")
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument(
         "--review-only",
@@ -298,8 +331,8 @@ def main() -> None:
         review = build_caption_review()
         print("Silent caption review:", review)
         return
-    paths = validate_voice_package()
-    print("Human voice package validated:", len(paths), "timed blocks")
+    paths, source = validate_voice_package()
+    print(f"{source.upper()} voice package validated:", len(paths), "timed blocks")
     if args.validate_only:
         return
     timeline = build_voice_timeline(paths, args.music)

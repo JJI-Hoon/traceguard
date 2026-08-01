@@ -255,7 +255,8 @@ TraceGuard was created during the hackathon submission period. AI coding assista
 Codex, were used for implementation, testing, documentation, and review. Every submitted behavior
 is backed by automated tests, public execution receipts, or an explicit unmeasured gate. No
 company-private data, code, or process documents were used; the complete factory datapack is
-synthetic.
+synthetic. The English demo narration is generated with OpenAI `gpt-4o-mini-tts` using the
+`cedar` voice and is explicitly disclosed in the opening frames and video description.
 
 ## License
 

@@ -2,8 +2,8 @@
 
 The renderer deliberately separates synthetic factory reenactments from actual
 TraceGuard and DataHub screens.  It produces a silent, caption-free 2:57 picture
-lock; human narration and manually reviewed captions are attached only after a
-real speaker records the approved script.
+lock; narration and manually reviewed captions are attached only after the
+approved script and voice provenance are locked.
 """
 
 from __future__ import annotations
@@ -273,6 +273,14 @@ def photo_scene(
         color=ORANGE,
         size=20,
     )
+    pill(
+        draw,
+        (WIDTH - 410, 98),
+        "AI-GENERATED NARRATION",
+        fill="#10273a",
+        color=CYAN,
+        size=18,
+    )
     draw_wrapped(draw, (82, 236), headline, size=74, width=940, bold=True)
     draw_wrapped(draw, (86, 440), subhead, size=32, width=820, fill="#c8d7e5")
     rounded_panel(draw, (84, 650, 760, 805), fill="#07131fdc", outline="#32516b")
@@ -289,6 +297,14 @@ def photo_scene(
 def boundary_scene(output: Path) -> None:
     image, draw = canvas()
     brand(draw)
+    pill(
+        draw,
+        (WIDTH - 420, 130),
+        "AI-GENERATED NARRATION",
+        fill="#10273a",
+        color=CYAN,
+        size=18,
+    )
     draw.text(
         (72, 130),
         "WHAT IS SYNTHETIC — AND WHAT ACTUALLY RUNS",
@@ -794,10 +810,12 @@ def build_layouts() -> dict[str, Path]:
 
 def render_clip(source: Path, output: Path, duration: float, motion: str) -> None:
     frames = round(duration * FPS)
-    if motion == "static":
+    if motion in {"static", "ui"}:
+        # UI evidence must remain pixel-locked. Slow zoompan looked like capture
+        # shake on small text and made the evidence harder to audit.
         vf = f"scale={WIDTH}:{HEIGHT},fps={FPS},format=yuv420p"
     else:
-        increment = "0.00009" if motion == "ui" else "0.00018"
+        increment = "0.00018"
         vf = (
             f"scale=2048:1152,zoompan=z='min(zoom+{increment},1.022)':"
             f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
