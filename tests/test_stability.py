@@ -1,10 +1,17 @@
 import json
 from pathlib import Path
 
+import duckdb
+import pytest
+
 from traceguard.agent import AgentConditionRunner, BackendTurn, ToolCall
 from traceguard.benchmark import BenchmarkEvaluator
 from traceguard.containment import CAMERA_INCIDENT
-from traceguard.stability import run_stability_gate, write_stability_report
+from traceguard.stability import (
+    assert_pristine_benchmark_database,
+    run_stability_gate,
+    write_stability_report,
+)
 from traceguard.synthetic_factory import generate_factory_data
 
 
@@ -34,6 +41,23 @@ class StableBackend:
             ),
             tool_calls=(call,),
         )
+
+
+def test_benchmark_rejects_post_investigation_action_leakage(tmp_path: Path):
+    database_path = generate_factory_data(tmp_path / "factory.duckdb").database_path
+    with duckdb.connect(str(database_path)) as connection:
+        connection.execute(
+            """
+            INSERT INTO manufacturing.containment_actions
+            VALUES (
+                'leak-1', 'INC-MODEL-001', 'LOT-002', 'RED',
+                'RECALL', 'APPROVED', current_timestamp
+            )
+            """
+        )
+
+    with pytest.raises(RuntimeError, match="post-investigation rows"):
+        assert_pristine_benchmark_database(database_path)
 
 
 def test_five_run_gate_requires_identical_selector_and_action_set(tmp_path: Path):

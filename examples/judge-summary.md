@@ -30,6 +30,21 @@ heuristic remains a third, deterministic reference condition. A declared leakage
 policies fail; three outcome-distribution policies guess the affected route. Those successes are
 published too: DataHub supplies authoritative model identity, not an impossible-to-guess secret.
 
+## Measured controlled ablation
+
+| Model incident condition | Exact runs | Recall | Precision | False positives | False negatives |
+|---|---:|---:|---:|---:|---:|
+| Same Agent + DataHub | 5/5 | 100% | 100% | 0 | 0 |
+| Same Agent, tables only | 0/5 | 0% | 0% | 0 | 7 |
+| Timestamp heuristic | 0/1 | 85.7% | 50% | 6 | 1 |
+
+Both Agent profiles use `gpt-5.6-sol`, medium effort, the same system and incident prompt hashes,
+and identical DuckDB access. Without governed model identity, the tables-only Agent consistently
+returns `UNRESOLVED_NO_GOVERNED_MAPPING` instead of guessing from outcome statistics. This is a
+safe abstention, not a hidden failure: all five runs and all seven false negatives are published.
+The camera scenario is exact 5/5 in both profiles because runtime observations directly identify
+the camera calibration.
+
 ## Safety boundary
 
 - The LLM investigates and selects evidence; it never calculates RED/AMBER/GREEN.
@@ -51,6 +66,10 @@ published too: DataHub supplies authoritative model identity, not an impossible-
   tables-only baselines.
 - [`leakage-audit.json`](leakage-audit.json): every declared selector policy, including failures
   and the audit's stated limitation.
+- [`three-condition-benchmark.json`](three-condition-benchmark.json): measured comparison and
+  passing control audit.
+- [`stability-datahub.json`](stability-datahub.json) and
+  [`stability-tables-only.json`](stability-tables-only.json): all 20 real Agent traces.
 - [`agent-context-live-smoke.json`](agent-context-live-smoke.json): live DataHub search, MLModel
   entity retrieval, and three-hop lineage.
 - [`deployment-context-live.json`](deployment-context-live.json): live self-hosted MLModel
@@ -63,6 +82,5 @@ published too: DataHub supplies authoritative model identity, not an impossible-
 - [`non-windows-clean-clone.json`](non-windows-clean-clone.json): fresh Debian/Python 3.11 clone
   with 55 tests, Ruff, fixture regeneration, baseline generation, and bash syntax all passing.
 
-Measured LLM comparison files are intentionally absent until the real agent profiles run. Every
-completed run will be reported; exact 5/5 DataHub accuracy and stable selectors/action sets gate
+Every completed run is reported. Exact 5/5 DataHub accuracy and stable selectors/action sets gate
 strong comparative wording, not inclusion in the result table.

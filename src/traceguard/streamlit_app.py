@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import os
 from collections import Counter
 from dataclasses import asdict
@@ -22,6 +23,9 @@ load_dotenv()
 DATABASE_PATH = Path(os.getenv("TRACEGUARD_DATABASE", "work/traceguard.duckdb"))
 GROUND_TRUTH_PATH = Path(
     os.getenv("TRACEGUARD_GROUND_TRUTH", "examples/incident-ground-truth.json")
+)
+BENCHMARK_REPORT_PATH = Path(
+    os.getenv("TRACEGUARD_BENCHMARK_REPORT", "examples/three-condition-benchmark.json")
 )
 
 
@@ -145,6 +149,41 @@ def _investigate(base_incident: IncidentSpec) -> tuple[IncidentSpec, AgentExecut
 
 
 def _metric_table(incident, plan):
+    if BENCHMARK_REPORT_PATH.exists():
+        report = json.loads(BENCHMARK_REPORT_PATH.read_text(encoding="utf-8"))
+        labels = {
+            "AGENT_WITH_DATAHUB": "Agent + DataHub",
+            "AGENT_TABLES_ONLY": "Same Agent, tables only",
+            "TIME_FILTER_HEURISTIC": "Timestamp heuristic",
+        }
+        measured_rows = []
+        for condition in labels:
+            match = next(
+                (
+                    row
+                    for row in report["rows"]
+                    if row["incident_id"] == incident.incident_id
+                    and row["condition"] == condition
+                ),
+                None,
+            )
+            if match is None:
+                continue
+            metrics = match["metric_summary"]
+            measured_rows.append(
+                {
+                    "Condition": labels[condition],
+                    "Runs": f"{match['runs_completed']}/{match['runs_required']}",
+                    "Action LOT recall": f"{metrics['action_lot_recall_percent']:.1f}%",
+                    "Precision": f"{metrics['action_lot_precision_percent']:.1f}%",
+                    "False positives": metrics["false_positive_lot_count"],
+                    "False negatives": metrics["false_negative_lot_count"],
+                    "Action LOTs": metrics["predicted_action_lot_count"],
+                }
+            )
+        if measured_rows:
+            return measured_rows
+
     evaluator = BenchmarkEvaluator(GROUND_TRUTH_PATH)
     engine_run = run_from_containment_plan(
         plan,
@@ -681,7 +720,13 @@ def main() -> None:
 
     st.subheader("Benchmark evidence")
     st.dataframe(_metric_table(incident, plan), width="stretch", hide_index=True)
-    if agent_execution is None:
+    if BENCHMARK_REPORT_PATH.exists():
+        st.caption(
+            "Published measured evidence: five real Agent runs per profile plus the "
+            "deterministic timestamp baseline. Tables-only model runs safely abstain instead "
+            "of guessing an ungoverned route; all false negatives remain visible."
+        )
+    elif agent_execution is None:
         st.caption(
             "Replay mode validates the deterministic plan and timestamp baseline only. "
             "It is excluded from measured Agent evidence."

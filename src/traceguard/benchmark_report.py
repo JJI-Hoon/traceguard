@@ -280,6 +280,7 @@ def build_three_condition_report(
                 "DataHub catalog search",
                 "DataHub lineage",
                 "DataHub entity context",
+                "bounded DataHub MLModel deployment context",
             ],
             "audit": control_audit,
         },

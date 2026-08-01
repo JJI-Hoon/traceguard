@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+import duckdb
 from dotenv import load_dotenv
 
 from traceguard.agent import AgentConditionRunner, OpenAIResponsesBackend
@@ -48,6 +49,19 @@ class StabilityGate:
     strong_claim_eligible: bool
     evidence_status: str
     runs: tuple[StabilityRun, ...]
+
+
+def assert_pristine_benchmark_database(database_path: Path) -> None:
+    """Fail closed when post-investigation outputs could leak benchmark truth."""
+    with duckdb.connect(str(database_path.resolve()), read_only=True) as connection:
+        action_count = connection.execute(
+            "SELECT count(*) FROM manufacturing.containment_actions"
+        ).fetchone()[0]
+    if action_count:
+        raise RuntimeError(
+            "Benchmark database is contaminated: manufacturing.containment_actions "
+            f"contains {action_count} post-investigation rows. Generate a pristine fixture."
+        )
 
 
 def run_stability_gate(
@@ -162,22 +176,25 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
+    assert_pristine_benchmark_database(args.database)
     evaluator = BenchmarkEvaluator(args.ground_truth)
     runner = AgentConditionRunner(
         database_path=args.database,
         backend_factory=OpenAIResponsesBackend,
         profile=args.profile,
     )
-    gates = [
-        run_stability_gate(
-            runner,
-            incident,
-            evaluator,
-            repeat_count=args.repeat_count,
+    gates = []
+    for incident in INCIDENTS.values():
+        gates.append(
+            run_stability_gate(
+                runner,
+                incident,
+                evaluator,
+                repeat_count=args.repeat_count,
+            )
         )
-        for incident in INCIDENTS.values()
-    ]
-    write_stability_report(gates, args.output)
+        # Persist each completed incident so a later runtime failure cannot discard it.
+        write_stability_report(gates, args.output)
     print(json.dumps([asdict(gate) for gate in gates], indent=2))
 
 

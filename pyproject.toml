@@ -17,6 +17,7 @@ dependencies = [
   "httpx>=0.28,<1",
   "mcp-server-datahub==0.6.0",
   "openai>=2.50,<3",
+  "pytz>=2025.2",
   "python-dotenv>=1.1,<2",
   "streamlit>=1.47,<2",
   "uvicorn>=0.35,<1",

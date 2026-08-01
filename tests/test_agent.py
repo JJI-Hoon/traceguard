@@ -5,8 +5,10 @@ import pytest
 
 from traceguard.agent import (
     INCIDENT_ALERTS,
+    UNRESOLVED_MODEL_ROUTE,
     AgentConditionRunner,
     BackendTurn,
+    DataHubMCPGateway,
     DataHubModelContextGateway,
     InvestigationAgent,
     ReadOnlyDuckDBTools,
@@ -178,6 +180,23 @@ def test_readonly_sql_guard_rejects_mutation_and_multiple_statements(tmp_path: P
         tools.query_readonly({"sql": "SELECT * FROM manufacturing.production_lots; DROP TABLE x"})
 
 
+def test_readonly_query_serializes_timezone_aware_timestamps(tmp_path: Path):
+    database_path = generate_factory_data(tmp_path / "factory.duckdb").database_path
+    tools = ReadOnlyDuckDBTools(database_path)
+
+    result = tools.query_readonly(
+        {
+            "sql": (
+                "SELECT started_at FROM manufacturing.production_lots "
+                "ORDER BY lot_id LIMIT 1"
+            )
+        }
+    )
+
+    assert result["rows"][0]["started_at"].endswith("+09:00")
+    json.dumps(result)
+
+
 def test_tables_only_decisions_do_not_reveal_model_version_mapping(tmp_path: Path):
     database_path = generate_factory_data(tmp_path / "factory.duckdb").database_path
     tools = ReadOnlyDuckDBTools(database_path)
@@ -217,6 +236,20 @@ def test_mcp_result_normalization_raises_tool_errors():
                 is_error=True,
             )
         )
+
+
+def test_mcp_gateway_converts_tool_errors_into_agent_observations(monkeypatch):
+    from fastmcp.exceptions import ToolError
+
+    gateway = DataHubMCPGateway()
+
+    async def failing_call(_name, _arguments):
+        raise ToolError("invalid search syntax")
+
+    monkeypatch.setattr(gateway, "_call", failing_call)
+
+    with pytest.raises(RuntimeError, match="invalid search syntax"):
+        gateway.call("search", {"query": "bad filter"})
 
 
 def test_same_agent_loop_runs_both_profiles_and_engine_evaluates_after_submission(
@@ -267,7 +300,7 @@ def test_agent_executes_catalog_call_then_accepts_structured_submission(tmp_path
                 name="datahub_search",
                 arguments={
                     "query": "/q inspection+decisions",
-                    "filter": "entity_type = dataset",
+                    "filter": None,
                     "num_results": 5,
                 },
             ),
@@ -330,3 +363,37 @@ def test_agent_can_resolve_model_route_from_bounded_datahub_context(tmp_path: Pa
         "datahub_get_model_deployment_context",
         "submit_investigation",
     ]
+
+
+def test_unresolved_governed_model_mapping_fails_safe_without_actions(tmp_path: Path):
+    truth_path = tmp_path / "truth.json"
+    database_path = generate_factory_data(
+        tmp_path / "factory.duckdb",
+        ground_truth_path=truth_path,
+    ).database_path
+    backend = ScriptedBackend(
+        [
+            ToolCall(
+                call_id="submit",
+                name="submit_investigation",
+                arguments={
+                    "selector_type": "INFERENCE_ROUTE",
+                    "selector_value": UNRESOLVED_MODEL_ROUTE,
+                    "evidence": ["Governed route-to-model mapping unavailable."],
+                    "summary": "Safe abstention instead of guessing model identity.",
+                },
+            )
+        ]
+    )
+
+    execution = AgentConditionRunner(
+        database_path=database_path,
+        backend_factory=lambda: backend,
+        profile="TABLES_ONLY",
+    ).run(MODEL_INCIDENT)
+    metrics = BenchmarkEvaluator(truth_path).evaluate(execution.condition_run)
+
+    assert execution.investigation.selector_value == UNRESOLVED_MODEL_ROUTE
+    assert execution.condition_run.predictions == ()
+    assert metrics.false_negative_lot_count == 7
+    assert metrics.exact_action_set_match is False

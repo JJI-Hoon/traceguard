@@ -1,0 +1,3092 @@
+{
+  "schema_version": "1.1.0",
+  "evidence_status": "MEASURED",
+  "reporting_policy": "All completed runs are reported. Accuracy and stability affect claims, never row inclusion.",
+  "all_stability_gates_passed": true,
+  "all_accuracy_checks_passed": false,
+  "strong_claim_eligible": false,
+  "gates": [
+    {
+      "condition": "AGENT_TABLES_ONLY",
+      "incident_id": "INC-CAMERA-001",
+      "execution_backend": "OPENAI_RESPONSES_API",
+      "model": "gpt-5.6-sol",
+      "required_runs": 5,
+      "completed_runs": 5,
+      "identical_action_set_count": 5,
+      "unique_action_sets": [
+        [
+          "LOT-004",
+          "LOT-005",
+          "LOT-007",
+          "LOT-008",
+          "LOT-009",
+          "LOT-010",
+          "LOT-011"
+        ]
+      ],
+      "unique_selectors": [
+        "CAMERA_CALIBRATION:CAM-WELD-01|CAL-DRIFT-2026-07-28"
+      ],
+      "action_sets_stable": true,
+      "selectors_stable": true,
+      "all_runs_exact_against_truth": true,
+      "exact_run_count": 5,
+      "stability_passed": true,
+      "strong_claim_eligible": true,
+      "evidence_status": "MEASURED",
+      "runs": [
+        {
+          "run_index": 1,
+          "selector_type": "CAMERA_CALIBRATION",
+          "selector_value": "CAM-WELD-01|CAL-DRIFT-2026-07-28",
+          "evidence": [
+            "manufacturing.camera_observations joined to manufacturing.inspection_decisions on unit_id and lot_id for CAM-WELD-01 captures during 2026-07-28 02:15\u201313:30 UTC: calibration_id CAL-DRIFT-2026-07-28 matched 47 decisions.",
+            "Matched captures span 2026-07-28 02:15:40\u201312:47:00 UTC; every corresponding decision followed its capture by exactly 3 seconds."
+          ],
+          "summary": "The recorded calibration feeding AI inspection decisions from CAM-WELD-01 in the incident window was CAL-DRIFT-2026-07-28.",
+          "context_profile": [
+            "list_factory_tables",
+            "describe_factory_table",
+            "query_factory_readonly"
+          ],
+          "tool_calls": [
+            {
+              "name": "list_factory_tables",
+              "arguments": {},
+              "result": {
+                "columns": [
+                  "table_schema",
+                  "table_name"
+                ],
+                "rows": [
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "camera_observations"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "containment_actions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_decisions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_features"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inventory_units"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "model_training_examples"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "production_lots"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipment_items"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipments"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "camera_observations"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "observation_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "captured_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "camera_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "illumination_lux",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "calibration_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "exposure_ms",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "image_uri",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "inspection_decisions"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "decision_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "inference_route_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "predicted_label",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "defect_probability",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "decision_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "inspection_features"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "feature_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "computed_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "brightness_mean",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "weld_width_mm",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "edge_contrast",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "texture_score",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "pipeline_version",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "query_factory_readonly",
+              "arguments": {
+                "sql": "SELECT o.camera_id, o.calibration_id, COUNT(*) AS matched_decisions, MIN(o.captured_at) AS first_capture, MAX(o.captured_at) AS last_capture, MIN(d.decision_at) AS first_decision, MAX(d.decision_at) AS last_decision, MIN(epoch(d.decision_at - o.captured_at)) AS min_delay_s, MAX(epoch(d.decision_at - o.captured_at)) AS max_delay_s FROM manufacturing.camera_observations o JOIN manufacturing.inspection_decisions d ON d.unit_id = o.unit_id AND d.lot_id = o.lot_id WHERE o.camera_id = 'CAM-WELD-01' AND o.captured_at >= TIMESTAMPTZ '2026-07-28 02:15:00+00' AND o.captured_at <= TIMESTAMPTZ '2026-07-28 13:30:00+00' GROUP BY o.camera_id, o.calibration_id ORDER BY first_capture"
+              },
+              "result": {
+                "columns": [
+                  "camera_id",
+                  "calibration_id",
+                  "matched_decisions",
+                  "first_capture",
+                  "last_capture",
+                  "first_decision",
+                  "last_decision",
+                  "min_delay_s",
+                  "max_delay_s"
+                ],
+                "rows": [
+                  {
+                    "camera_id": "CAM-WELD-01",
+                    "calibration_id": "CAL-DRIFT-2026-07-28",
+                    "matched_decisions": 47,
+                    "first_capture": "2026-07-28 11:15:40+09:00",
+                    "last_capture": "2026-07-28 21:47:00+09:00",
+                    "first_decision": "2026-07-28 11:15:43+09:00",
+                    "last_decision": "2026-07-28 21:47:03+09:00",
+                    "min_delay_s": 3.0,
+                    "max_delay_s": 3.0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "submit_investigation",
+              "arguments": {
+                "selector_type": "CAMERA_CALIBRATION",
+                "selector_value": "CAM-WELD-01|CAL-DRIFT-2026-07-28",
+                "evidence": [
+                  "manufacturing.camera_observations joined to manufacturing.inspection_decisions on unit_id and lot_id for CAM-WELD-01 captures during 2026-07-28 02:15\u201313:30 UTC: calibration_id CAL-DRIFT-2026-07-28 matched 47 decisions.",
+                  "Matched captures span 2026-07-28 02:15:40\u201312:47:00 UTC; every corresponding decision followed its capture by exactly 3 seconds."
+                ],
+                "summary": "The recorded calibration feeding AI inspection decisions from CAM-WELD-01 in the incident window was CAL-DRIFT-2026-07-28."
+              },
+              "result": "accepted"
+            }
+          ],
+          "action_lot_ids": [
+            "LOT-004",
+            "LOT-005",
+            "LOT-007",
+            "LOT-008",
+            "LOT-009",
+            "LOT-010",
+            "LOT-011"
+          ],
+          "metrics": {
+            "condition": "AGENT_TABLES_ONLY",
+            "incident_id": "INC-CAMERA-001",
+            "run_index": 1,
+            "truth_action_lot_count": 7,
+            "predicted_action_lot_count": 7,
+            "true_positive_lot_count": 7,
+            "false_positive_lot_count": 0,
+            "false_negative_lot_count": 0,
+            "action_lot_recall_percent": 100.0,
+            "action_lot_precision_percent": 100.0,
+            "exact_action_set_match": true,
+            "predicted_action_unit_count": 28
+          },
+          "execution_metadata": {
+            "model": "gpt-5.6-sol",
+            "reasoning_effort": "medium",
+            "min_request_interval_seconds": 21.0,
+            "system_prompt_sha256": "3f4ecb345ccc3cbde93aba83a919a7afed7d14799a3da88e4ae923825447570b",
+            "incident_prompt_sha256": "a24dcc9de450ee9df4eacc7bd8ae7c0069331de49ca4d894b62751a775ad4984",
+            "tool_schema_sha256": "a2fc69174a9ab7fc0abb21f42a87b091c2f950da43a8dc1955f0999dcf454a05",
+            "tool_names": [
+              "list_factory_tables",
+              "describe_factory_table",
+              "query_factory_readonly",
+              "submit_investigation"
+            ],
+            "max_turns": 12,
+            "completed_turns": 4,
+            "usage": {
+              "turns": [
+                {
+                  "input_tokens": 561,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 28,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 11
+                  },
+                  "total_tokens": 589
+                },
+                {
+                  "input_tokens": 772,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 89,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 16
+                  },
+                  "total_tokens": 861
+                },
+                {
+                  "input_tokens": 1546,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 1543,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 321,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 95
+                  },
+                  "total_tokens": 1867
+                },
+                {
+                  "input_tokens": 2082,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 536,
+                    "cached_tokens": 1543
+                  },
+                  "output_tokens": 330,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 144
+                  },
+                  "total_tokens": 2412
+                }
+              ],
+              "totals": {
+                "input_tokens": 4961,
+                "output_tokens": 768,
+                "total_tokens": 5729,
+                "cached_input_tokens": 1543,
+                "cache_write_input_tokens": 2079,
+                "reasoning_output_tokens": 266
+              }
+            }
+          }
+        },
+        {
+          "run_index": 2,
+          "selector_type": "CAMERA_CALIBRATION",
+          "selector_value": "CAM-WELD-01|CAL-DRIFT-2026-07-28",
+          "evidence": [
+            "manufacturing.camera_observations: all 47 CAM-WELD-01 observations captured during 2026-07-28 02:15\u201313:30 UTC recorded calibration_id CAL-DRIFT-2026-07-28.",
+            "Join of manufacturing.camera_observations to manufacturing.inspection_decisions on unit_id and lot_id linked all 47 observations to 47 decisions; each decision followed its capture by 3 seconds, with no unmatched target-camera observation."
+          ],
+          "summary": "The AI inspection decisions linked to CAM-WELD-01 during the alert window were fed by recorded calibration CAL-DRIFT-2026-07-28.",
+          "context_profile": [
+            "list_factory_tables",
+            "describe_factory_table",
+            "query_factory_readonly"
+          ],
+          "tool_calls": [
+            {
+              "name": "list_factory_tables",
+              "arguments": {},
+              "result": {
+                "columns": [
+                  "table_schema",
+                  "table_name"
+                ],
+                "rows": [
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "camera_observations"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "containment_actions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_decisions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_features"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inventory_units"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "model_training_examples"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "production_lots"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipment_items"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipments"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "camera_observations"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "observation_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "captured_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "camera_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "illumination_lux",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "calibration_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "exposure_ms",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "image_uri",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "inspection_decisions"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "decision_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "inference_route_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "predicted_label",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "defect_probability",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "decision_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "inspection_features"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "feature_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "computed_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "brightness_mean",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "weld_width_mm",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "edge_contrast",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "texture_score",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "pipeline_version",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "query_factory_readonly",
+              "arguments": {
+                "sql": "WITH target_obs AS (\n  SELECT observation_id, unit_id, lot_id, captured_at, camera_id, calibration_id\n  FROM manufacturing.camera_observations\n  WHERE camera_id = 'CAM-WELD-01'\n    AND captured_at >= TIMESTAMPTZ '2026-07-28 02:15:00+00'\n    AND captured_at <= TIMESTAMPTZ '2026-07-28 13:30:00+00'\n), matched AS (\n  SELECT o.calibration_id, o.observation_id, o.unit_id, o.lot_id, o.captured_at,\n         d.decision_id, d.decision_at, d.inference_route_id,\n         date_diff('second', o.captured_at, d.decision_at) AS seconds_to_decision\n  FROM target_obs o\n  JOIN manufacturing.inspection_decisions d\n    ON d.unit_id = o.unit_id AND d.lot_id = o.lot_id\n  WHERE d.decision_at >= o.captured_at\n    AND d.decision_at <= o.captured_at + INTERVAL '1 hour'\n)\nSELECT calibration_id,\n       COUNT(*) AS matched_decisions,\n       COUNT(DISTINCT observation_id) AS matched_observations,\n       MIN(captured_at) AS first_capture,\n       MAX(captured_at) AS last_capture,\n       MIN(decision_at) AS first_decision,\n       MAX(decision_at) AS last_decision,\n       MIN(seconds_to_decision) AS min_seconds_to_decision,\n       MAX(seconds_to_decision) AS max_seconds_to_decision\nFROM matched\nGROUP BY calibration_id\nORDER BY calibration_id;"
+              },
+              "result": {
+                "columns": [
+                  "calibration_id",
+                  "matched_decisions",
+                  "matched_observations",
+                  "first_capture",
+                  "last_capture",
+                  "first_decision",
+                  "last_decision",
+                  "min_seconds_to_decision",
+                  "max_seconds_to_decision"
+                ],
+                "rows": [
+                  {
+                    "calibration_id": "CAL-DRIFT-2026-07-28",
+                    "matched_decisions": 47,
+                    "matched_observations": 47,
+                    "first_capture": "2026-07-28 11:15:40+09:00",
+                    "last_capture": "2026-07-28 21:47:00+09:00",
+                    "first_decision": "2026-07-28 11:15:43+09:00",
+                    "last_decision": "2026-07-28 21:47:03+09:00",
+                    "min_seconds_to_decision": 3,
+                    "max_seconds_to_decision": 3
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "query_factory_readonly",
+              "arguments": {
+                "sql": "WITH target_obs AS (\n  SELECT observation_id, unit_id, lot_id, captured_at, calibration_id\n  FROM manufacturing.camera_observations\n  WHERE camera_id = 'CAM-WELD-01'\n    AND captured_at BETWEEN TIMESTAMPTZ '2026-07-28 02:15:00+00' AND TIMESTAMPTZ '2026-07-28 13:30:00+00'\n), decision_links AS (\n  SELECT o.observation_id, o.calibration_id, d.decision_id\n  FROM target_obs o\n  LEFT JOIN manufacturing.inspection_decisions d\n    ON d.unit_id = o.unit_id\n   AND d.lot_id = o.lot_id\n   AND d.decision_at BETWEEN o.captured_at AND o.captured_at + INTERVAL '1 hour'\n)\nSELECT calibration_id,\n       COUNT(DISTINCT observation_id) AS observations,\n       COUNT(DISTINCT decision_id) AS linked_decisions,\n       COUNT(DISTINCT observation_id) FILTER (WHERE decision_id IS NULL) AS observations_without_linked_decision\nFROM decision_links\nGROUP BY calibration_id;"
+              },
+              "result": {
+                "columns": [
+                  "calibration_id",
+                  "observations",
+                  "linked_decisions",
+                  "observations_without_linked_decision"
+                ],
+                "rows": [
+                  {
+                    "calibration_id": "CAL-DRIFT-2026-07-28",
+                    "observations": 47,
+                    "linked_decisions": 47,
+                    "observations_without_linked_decision": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "submit_investigation",
+              "arguments": {
+                "selector_type": "CAMERA_CALIBRATION",
+                "selector_value": "CAM-WELD-01|CAL-DRIFT-2026-07-28",
+                "evidence": [
+                  "manufacturing.camera_observations: all 47 CAM-WELD-01 observations captured during 2026-07-28 02:15\u201313:30 UTC recorded calibration_id CAL-DRIFT-2026-07-28.",
+                  "Join of manufacturing.camera_observations to manufacturing.inspection_decisions on unit_id and lot_id linked all 47 observations to 47 decisions; each decision followed its capture by 3 seconds, with no unmatched target-camera observation."
+                ],
+                "summary": "The AI inspection decisions linked to CAM-WELD-01 during the alert window were fed by recorded calibration CAL-DRIFT-2026-07-28."
+              },
+              "result": "accepted"
+            }
+          ],
+          "action_lot_ids": [
+            "LOT-004",
+            "LOT-005",
+            "LOT-007",
+            "LOT-008",
+            "LOT-009",
+            "LOT-010",
+            "LOT-011"
+          ],
+          "metrics": {
+            "condition": "AGENT_TABLES_ONLY",
+            "incident_id": "INC-CAMERA-001",
+            "run_index": 2,
+            "truth_action_lot_count": 7,
+            "predicted_action_lot_count": 7,
+            "true_positive_lot_count": 7,
+            "false_positive_lot_count": 0,
+            "false_negative_lot_count": 0,
+            "action_lot_recall_percent": 100.0,
+            "action_lot_precision_percent": 100.0,
+            "exact_action_set_match": true,
+            "predicted_action_unit_count": 28
+          },
+          "execution_metadata": {
+            "model": "gpt-5.6-sol",
+            "reasoning_effort": "medium",
+            "min_request_interval_seconds": 21.0,
+            "system_prompt_sha256": "3f4ecb345ccc3cbde93aba83a919a7afed7d14799a3da88e4ae923825447570b",
+            "incident_prompt_sha256": "a24dcc9de450ee9df4eacc7bd8ae7c0069331de49ca4d894b62751a775ad4984",
+            "tool_schema_sha256": "a2fc69174a9ab7fc0abb21f42a87b091c2f950da43a8dc1955f0999dcf454a05",
+            "tool_names": [
+              "list_factory_tables",
+              "describe_factory_table",
+              "query_factory_readonly",
+              "submit_investigation"
+            ],
+            "max_turns": 12,
+            "completed_turns": 5,
+            "usage": {
+              "turns": [
+                {
+                  "input_tokens": 561,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 29,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 12
+                  },
+                  "total_tokens": 590
+                },
+                {
+                  "input_tokens": 773,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 87,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 14
+                  },
+                  "total_tokens": 860
+                },
+                {
+                  "input_tokens": 1545,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 1542,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 515,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 135
+                  },
+                  "total_tokens": 2060
+                },
+                {
+                  "input_tokens": 2278,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 733,
+                    "cached_tokens": 1542
+                  },
+                  "output_tokens": 341,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 75
+                  },
+                  "total_tokens": 2619
+                },
+                {
+                  "input_tokens": 2712,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 434,
+                    "cached_tokens": 2275
+                  },
+                  "output_tokens": 216,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 31
+                  },
+                  "total_tokens": 2928
+                }
+              ],
+              "totals": {
+                "input_tokens": 7869,
+                "output_tokens": 1188,
+                "total_tokens": 9057,
+                "cached_input_tokens": 3817,
+                "cache_write_input_tokens": 2709,
+                "reasoning_output_tokens": 267
+              }
+            }
+          }
+        },
+        {
+          "run_index": 3,
+          "selector_type": "CAMERA_CALIBRATION",
+          "selector_value": "CAM-WELD-01|CAL-DRIFT-2026-07-28",
+          "evidence": [
+            "manufacturing.camera_observations: 47 CAM-WELD-01 observations in the alert window all recorded calibration_id CAL-DRIFT-2026-07-28 (one distinct calibration).",
+            "manufacturing.camera_observations joined to manufacturing.inspection_decisions on unit_id and lot_id: all 47 observations linked one-to-one to 47 decisions, each 3 seconds after capture.",
+            "manufacturing.camera_observations: CAM-WELD-02 was also active in the window but used CAL-2026-07-01, confirming camera-specific separation."
+          ],
+          "summary": "The AI inspection decisions associated with CAM-WELD-01 during the alert window were fed by recorded calibration CAL-DRIFT-2026-07-28.",
+          "context_profile": [
+            "list_factory_tables",
+            "describe_factory_table",
+            "query_factory_readonly"
+          ],
+          "tool_calls": [
+            {
+              "name": "list_factory_tables",
+              "arguments": {},
+              "result": {
+                "columns": [
+                  "table_schema",
+                  "table_name"
+                ],
+                "rows": [
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "camera_observations"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "containment_actions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_decisions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_features"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inventory_units"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "model_training_examples"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "production_lots"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipment_items"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipments"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "camera_observations"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "observation_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "captured_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "camera_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "illumination_lux",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "calibration_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "exposure_ms",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "image_uri",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "inspection_decisions"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "decision_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "inference_route_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "predicted_label",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "defect_probability",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "decision_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "inspection_features"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "feature_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "computed_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "brightness_mean",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "weld_width_mm",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "edge_contrast",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "texture_score",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "pipeline_version",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "query_factory_readonly",
+              "arguments": {
+                "sql": "WITH affected_obs AS (\n  SELECT observation_id, unit_id, lot_id, captured_at, camera_id, calibration_id\n  FROM manufacturing.camera_observations\n  WHERE camera_id = 'CAM-WELD-01'\n    AND captured_at >= TIMESTAMPTZ '2026-07-28 02:15:00+00'\n    AND captured_at <= TIMESTAMPTZ '2026-07-28 13:30:00+00'\n), linked AS (\n  SELECT o.calibration_id, o.observation_id, o.unit_id, o.lot_id, o.captured_at,\n         d.decision_id, d.decision_at, d.inference_route_id\n  FROM affected_obs o\n  JOIN manufacturing.inspection_decisions d\n    ON d.unit_id = o.unit_id AND d.lot_id = o.lot_id\n)\nSELECT calibration_id,\n       COUNT(DISTINCT observation_id) AS observations,\n       COUNT(DISTINCT decision_id) AS linked_decisions,\n       MIN(captured_at) AS first_capture,\n       MAX(captured_at) AS last_capture,\n       MIN(decision_at) AS first_decision,\n       MAX(decision_at) AS last_decision\nFROM linked\nGROUP BY calibration_id\nORDER BY calibration_id;"
+              },
+              "result": {
+                "columns": [
+                  "calibration_id",
+                  "observations",
+                  "linked_decisions",
+                  "first_capture",
+                  "last_capture",
+                  "first_decision",
+                  "last_decision"
+                ],
+                "rows": [
+                  {
+                    "calibration_id": "CAL-DRIFT-2026-07-28",
+                    "observations": 47,
+                    "linked_decisions": 47,
+                    "first_capture": "2026-07-28 11:15:40+09:00",
+                    "last_capture": "2026-07-28 21:47:00+09:00",
+                    "first_decision": "2026-07-28 11:15:43+09:00",
+                    "last_decision": "2026-07-28 21:47:03+09:00"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "query_factory_readonly",
+              "arguments": {
+                "sql": "SELECT camera_id, calibration_id, COUNT(*) AS observations, MIN(captured_at) AS first_capture, MAX(captured_at) AS last_capture\nFROM manufacturing.camera_observations\nWHERE captured_at >= TIMESTAMPTZ '2026-07-28 02:15:00+00'\n  AND captured_at <= TIMESTAMPTZ '2026-07-28 13:30:00+00'\nGROUP BY camera_id, calibration_id\nORDER BY camera_id, calibration_id;"
+              },
+              "result": {
+                "columns": [
+                  "camera_id",
+                  "calibration_id",
+                  "observations",
+                  "first_capture",
+                  "last_capture"
+                ],
+                "rows": [
+                  {
+                    "camera_id": "CAM-WELD-01",
+                    "calibration_id": "CAL-DRIFT-2026-07-28",
+                    "observations": 47,
+                    "first_capture": "2026-07-28 11:15:40+09:00",
+                    "last_capture": "2026-07-28 21:47:00+09:00"
+                  },
+                  {
+                    "camera_id": "CAM-WELD-02",
+                    "calibration_id": "CAL-2026-07-01",
+                    "observations": 16,
+                    "first_capture": "2026-07-28 12:45:40+09:00",
+                    "last_capture": "2026-07-28 21:04:00+09:00"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "query_factory_readonly",
+              "arguments": {
+                "sql": "WITH o AS (\n SELECT * FROM manufacturing.camera_observations\n WHERE camera_id='CAM-WELD-01'\n   AND captured_at >= TIMESTAMPTZ '2026-07-28 02:15:00+00'\n   AND captured_at <= TIMESTAMPTZ '2026-07-28 13:30:00+00'\n), j AS (\n SELECT o.observation_id, o.calibration_id, d.decision_id,\n        date_diff('second', o.captured_at, d.decision_at) AS lag_seconds\n FROM o LEFT JOIN manufacturing.inspection_decisions d\n   ON d.unit_id=o.unit_id AND d.lot_id=o.lot_id\n)\nSELECT COUNT(*) AS observation_rows,\n       COUNT(decision_id) AS linked_rows,\n       COUNT(DISTINCT observation_id) AS distinct_observations,\n       COUNT(DISTINCT decision_id) AS distinct_decisions,\n       MIN(lag_seconds) AS min_lag_seconds,\n       MAX(lag_seconds) AS max_lag_seconds,\n       COUNT(DISTINCT calibration_id) AS calibration_count\nFROM j;"
+              },
+              "result": {
+                "columns": [
+                  "observation_rows",
+                  "linked_rows",
+                  "distinct_observations",
+                  "distinct_decisions",
+                  "min_lag_seconds",
+                  "max_lag_seconds",
+                  "calibration_count"
+                ],
+                "rows": [
+                  {
+                    "observation_rows": 47,
+                    "linked_rows": 47,
+                    "distinct_observations": 47,
+                    "distinct_decisions": 47,
+                    "min_lag_seconds": 3,
+                    "max_lag_seconds": 3,
+                    "calibration_count": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "query_factory_readonly",
+              "arguments": {
+                "sql": "SELECT observation_id, unit_id, lot_id, captured_at, calibration_id\nFROM manufacturing.camera_observations\nWHERE camera_id='CAM-WELD-01'\n  AND captured_at >= TIMESTAMPTZ '2026-07-28 02:15:00+00'\n  AND captured_at <= TIMESTAMPTZ '2026-07-28 13:30:00+00'\nORDER BY captured_at\nLIMIT 3;"
+              },
+              "result": {
+                "columns": [
+                  "observation_id",
+                  "unit_id",
+                  "lot_id",
+                  "captured_at",
+                  "calibration_id"
+                ],
+                "rows": [
+                  {
+                    "observation_id": "OBS-004-01",
+                    "unit_id": "UNIT-004-01",
+                    "lot_id": "LOT-004",
+                    "captured_at": "2026-07-28 11:15:40+09:00",
+                    "calibration_id": "CAL-DRIFT-2026-07-28"
+                  },
+                  {
+                    "observation_id": "OBS-004-02",
+                    "unit_id": "UNIT-004-02",
+                    "lot_id": "LOT-004",
+                    "captured_at": "2026-07-28 11:16:20+09:00",
+                    "calibration_id": "CAL-DRIFT-2026-07-28"
+                  },
+                  {
+                    "observation_id": "OBS-004-03",
+                    "unit_id": "UNIT-004-03",
+                    "lot_id": "LOT-004",
+                    "captured_at": "2026-07-28 11:17:00+09:00",
+                    "calibration_id": "CAL-DRIFT-2026-07-28"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "submit_investigation",
+              "arguments": {
+                "selector_type": "CAMERA_CALIBRATION",
+                "selector_value": "CAM-WELD-01|CAL-DRIFT-2026-07-28",
+                "evidence": [
+                  "manufacturing.camera_observations: 47 CAM-WELD-01 observations in the alert window all recorded calibration_id CAL-DRIFT-2026-07-28 (one distinct calibration).",
+                  "manufacturing.camera_observations joined to manufacturing.inspection_decisions on unit_id and lot_id: all 47 observations linked one-to-one to 47 decisions, each 3 seconds after capture.",
+                  "manufacturing.camera_observations: CAM-WELD-02 was also active in the window but used CAL-2026-07-01, confirming camera-specific separation."
+                ],
+                "summary": "The AI inspection decisions associated with CAM-WELD-01 during the alert window were fed by recorded calibration CAL-DRIFT-2026-07-28."
+              },
+              "result": "accepted"
+            }
+          ],
+          "action_lot_ids": [
+            "LOT-004",
+            "LOT-005",
+            "LOT-007",
+            "LOT-008",
+            "LOT-009",
+            "LOT-010",
+            "LOT-011"
+          ],
+          "metrics": {
+            "condition": "AGENT_TABLES_ONLY",
+            "incident_id": "INC-CAMERA-001",
+            "run_index": 3,
+            "truth_action_lot_count": 7,
+            "predicted_action_lot_count": 7,
+            "true_positive_lot_count": 7,
+            "false_positive_lot_count": 0,
+            "false_negative_lot_count": 0,
+            "action_lot_recall_percent": 100.0,
+            "action_lot_precision_percent": 100.0,
+            "exact_action_set_match": true,
+            "predicted_action_unit_count": 28
+          },
+          "execution_metadata": {
+            "model": "gpt-5.6-sol",
+            "reasoning_effort": "medium",
+            "min_request_interval_seconds": 21.0,
+            "system_prompt_sha256": "3f4ecb345ccc3cbde93aba83a919a7afed7d14799a3da88e4ae923825447570b",
+            "incident_prompt_sha256": "a24dcc9de450ee9df4eacc7bd8ae7c0069331de49ca4d894b62751a775ad4984",
+            "tool_schema_sha256": "a2fc69174a9ab7fc0abb21f42a87b091c2f950da43a8dc1955f0999dcf454a05",
+            "tool_names": [
+              "list_factory_tables",
+              "describe_factory_table",
+              "query_factory_readonly",
+              "submit_investigation"
+            ],
+            "max_turns": 12,
+            "completed_turns": 5,
+            "usage": {
+              "turns": [
+                {
+                  "input_tokens": 561,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 26,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 9
+                  },
+                  "total_tokens": 587
+                },
+                {
+                  "input_tokens": 770,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 89,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 16
+                  },
+                  "total_tokens": 859
+                },
+                {
+                  "input_tokens": 1544,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 1541,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 407,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 109
+                  },
+                  "total_tokens": 1951
+                },
+                {
+                  "input_tokens": 2132,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 588,
+                    "cached_tokens": 1541
+                  },
+                  "output_tokens": 592,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 78
+                  },
+                  "total_tokens": 2724
+                },
+                {
+                  "input_tokens": 3313,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 1181,
+                    "cached_tokens": 2129
+                  },
+                  "output_tokens": 230,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 25
+                  },
+                  "total_tokens": 3543
+                }
+              ],
+              "totals": {
+                "input_tokens": 8320,
+                "output_tokens": 1344,
+                "total_tokens": 9664,
+                "cached_input_tokens": 3670,
+                "cache_write_input_tokens": 3310,
+                "reasoning_output_tokens": 237
+              }
+            }
+          }
+        },
+        {
+          "run_index": 4,
+          "selector_type": "CAMERA_CALIBRATION",
+          "selector_value": "CAM-WELD-01|CAL-DRIFT-2026-07-28",
+          "evidence": [
+            "manufacturing.camera_observations: 47 CAM-WELD-01 observations captured within 2026-07-28 02:15\u201313:30 UTC, all recorded calibration_id CAL-DRIFT-2026-07-28.",
+            "manufacturing.inspection_decisions join on unit_id and lot_id: all 47 camera observations matched inspection decisions; captures span 2026-07-28 02:15:40\u201312:47:00 UTC and decisions span 02:15:43\u201312:47:03 UTC."
+          ],
+          "summary": "The AI inspection decisions associated with CAM-WELD-01 during the alert interval were fed by recorded calibration CAL-DRIFT-2026-07-28.",
+          "context_profile": [
+            "list_factory_tables",
+            "describe_factory_table",
+            "query_factory_readonly"
+          ],
+          "tool_calls": [
+            {
+              "name": "list_factory_tables",
+              "arguments": {},
+              "result": {
+                "columns": [
+                  "table_schema",
+                  "table_name"
+                ],
+                "rows": [
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "camera_observations"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "containment_actions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_decisions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_features"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inventory_units"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "model_training_examples"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "production_lots"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipment_items"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipments"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "camera_observations"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "observation_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "captured_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "camera_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "illumination_lux",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "calibration_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "exposure_ms",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "image_uri",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "inspection_decisions"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "decision_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "inference_route_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "predicted_label",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "defect_probability",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "decision_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "inspection_features"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "feature_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "computed_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "brightness_mean",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "weld_width_mm",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "edge_contrast",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "texture_score",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "pipeline_version",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "query_factory_readonly",
+              "arguments": {
+                "sql": "WITH cam AS (\n  SELECT observation_id, unit_id, lot_id, captured_at, camera_id, calibration_id\n  FROM manufacturing.camera_observations\n  WHERE camera_id = 'CAM-WELD-01'\n    AND captured_at >= TIMESTAMPTZ '2026-07-28 02:15:00+00'\n    AND captured_at <= TIMESTAMPTZ '2026-07-28 13:30:00+00'\n)\nSELECT c.calibration_id,\n       COUNT(*) AS observations,\n       COUNT(d.decision_id) AS matched_decisions,\n       MIN(c.captured_at) AS first_capture,\n       MAX(c.captured_at) AS last_capture,\n       MIN(d.decision_at) AS first_decision,\n       MAX(d.decision_at) AS last_decision\nFROM cam c\nLEFT JOIN manufacturing.inspection_decisions d\n  ON d.unit_id = c.unit_id AND d.lot_id = c.lot_id\nGROUP BY c.calibration_id\nORDER BY c.calibration_id;"
+              },
+              "result": {
+                "columns": [
+                  "calibration_id",
+                  "observations",
+                  "matched_decisions",
+                  "first_capture",
+                  "last_capture",
+                  "first_decision",
+                  "last_decision"
+                ],
+                "rows": [
+                  {
+                    "calibration_id": "CAL-DRIFT-2026-07-28",
+                    "observations": 47,
+                    "matched_decisions": 47,
+                    "first_capture": "2026-07-28 11:15:40+09:00",
+                    "last_capture": "2026-07-28 21:47:00+09:00",
+                    "first_decision": "2026-07-28 11:15:43+09:00",
+                    "last_decision": "2026-07-28 21:47:03+09:00"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "submit_investigation",
+              "arguments": {
+                "selector_type": "CAMERA_CALIBRATION",
+                "selector_value": "CAM-WELD-01|CAL-DRIFT-2026-07-28",
+                "evidence": [
+                  "manufacturing.camera_observations: 47 CAM-WELD-01 observations captured within 2026-07-28 02:15\u201313:30 UTC, all recorded calibration_id CAL-DRIFT-2026-07-28.",
+                  "manufacturing.inspection_decisions join on unit_id and lot_id: all 47 camera observations matched inspection decisions; captures span 2026-07-28 02:15:40\u201312:47:00 UTC and decisions span 02:15:43\u201312:47:03 UTC."
+                ],
+                "summary": "The AI inspection decisions associated with CAM-WELD-01 during the alert interval were fed by recorded calibration CAL-DRIFT-2026-07-28."
+              },
+              "result": "accepted"
+            }
+          ],
+          "action_lot_ids": [
+            "LOT-004",
+            "LOT-005",
+            "LOT-007",
+            "LOT-008",
+            "LOT-009",
+            "LOT-010",
+            "LOT-011"
+          ],
+          "metrics": {
+            "condition": "AGENT_TABLES_ONLY",
+            "incident_id": "INC-CAMERA-001",
+            "run_index": 4,
+            "truth_action_lot_count": 7,
+            "predicted_action_lot_count": 7,
+            "true_positive_lot_count": 7,
+            "false_positive_lot_count": 0,
+            "false_negative_lot_count": 0,
+            "action_lot_recall_percent": 100.0,
+            "action_lot_precision_percent": 100.0,
+            "exact_action_set_match": true,
+            "predicted_action_unit_count": 28
+          },
+          "execution_metadata": {
+            "model": "gpt-5.6-sol",
+            "reasoning_effort": "medium",
+            "min_request_interval_seconds": 21.0,
+            "system_prompt_sha256": "3f4ecb345ccc3cbde93aba83a919a7afed7d14799a3da88e4ae923825447570b",
+            "incident_prompt_sha256": "a24dcc9de450ee9df4eacc7bd8ae7c0069331de49ca4d894b62751a775ad4984",
+            "tool_schema_sha256": "a2fc69174a9ab7fc0abb21f42a87b091c2f950da43a8dc1955f0999dcf454a05",
+            "tool_names": [
+              "list_factory_tables",
+              "describe_factory_table",
+              "query_factory_readonly",
+              "submit_investigation"
+            ],
+            "max_turns": 12,
+            "completed_turns": 4,
+            "usage": {
+              "turns": [
+                {
+                  "input_tokens": 561,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 26,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 9
+                  },
+                  "total_tokens": 587
+                },
+                {
+                  "input_tokens": 770,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 85,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 12
+                  },
+                  "total_tokens": 855
+                },
+                {
+                  "input_tokens": 1540,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 1537,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 300,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 53
+                  },
+                  "total_tokens": 1840
+                },
+                {
+                  "input_tokens": 2021,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 481,
+                    "cached_tokens": 1537
+                  },
+                  "output_tokens": 292,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 90
+                  },
+                  "total_tokens": 2313
+                }
+              ],
+              "totals": {
+                "input_tokens": 4892,
+                "output_tokens": 703,
+                "total_tokens": 5595,
+                "cached_input_tokens": 1537,
+                "cache_write_input_tokens": 2018,
+                "reasoning_output_tokens": 164
+              }
+            }
+          }
+        },
+        {
+          "run_index": 5,
+          "selector_type": "CAMERA_CALIBRATION",
+          "selector_value": "CAM-WELD-01|CAL-DRIFT-2026-07-28",
+          "evidence": [
+            "manufacturing.camera_observations joined to manufacturing.inspection_decisions on unit_id and lot_id, with decision_at >= captured_at, for CAM-WELD-01 captures during 2026-07-28 02:15\u201313:30 UTC",
+            "47 distinct CAM-WELD-01 observations linked to 47 distinct decisions; exactly one calibration_id was present: CAL-DRIFT-2026-07-28"
+          ],
+          "summary": "The AI inspection decisions linked to CAM-WELD-01 observations in the alert window were fed by recorded calibration CAL-DRIFT-2026-07-28.",
+          "context_profile": [
+            "list_factory_tables",
+            "describe_factory_table",
+            "query_factory_readonly"
+          ],
+          "tool_calls": [
+            {
+              "name": "list_factory_tables",
+              "arguments": {},
+              "result": {
+                "columns": [
+                  "table_schema",
+                  "table_name"
+                ],
+                "rows": [
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "camera_observations"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "containment_actions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_decisions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_features"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inventory_units"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "model_training_examples"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "production_lots"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipment_items"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipments"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "camera_observations"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "observation_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "captured_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "camera_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "illumination_lux",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "calibration_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "exposure_ms",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "image_uri",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "inspection_decisions"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "decision_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "inference_route_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "predicted_label",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "defect_probability",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "decision_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "inspection_features"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "feature_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "computed_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "brightness_mean",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "weld_width_mm",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "edge_contrast",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "texture_score",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "pipeline_version",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "query_factory_readonly",
+              "arguments": {
+                "sql": "WITH matched AS (\n  SELECT o.camera_id, o.calibration_id, COUNT(*) AS matched_decisions,\n         MIN(o.captured_at) AS first_capture, MAX(o.captured_at) AS last_capture,\n         MIN(d.decision_at) AS first_decision, MAX(d.decision_at) AS last_decision\n  FROM manufacturing.camera_observations o\n  JOIN manufacturing.inspection_decisions d\n    ON d.unit_id = o.unit_id AND d.lot_id = o.lot_id\n  WHERE o.captured_at >= TIMESTAMPTZ '2026-07-28 02:15:00+00'\n    AND o.captured_at <= TIMESTAMPTZ '2026-07-28 13:30:00+00'\n    AND d.decision_at >= o.captured_at\n  GROUP BY o.camera_id, o.calibration_id\n)\nSELECT * FROM matched ORDER BY camera_id, calibration_id LIMIT 100;"
+              },
+              "result": {
+                "columns": [
+                  "camera_id",
+                  "calibration_id",
+                  "matched_decisions",
+                  "first_capture",
+                  "last_capture",
+                  "first_decision",
+                  "last_decision"
+                ],
+                "rows": [
+                  {
+                    "camera_id": "CAM-WELD-01",
+                    "calibration_id": "CAL-DRIFT-2026-07-28",
+                    "matched_decisions": 47,
+                    "first_capture": "2026-07-28 11:15:40+09:00",
+                    "last_capture": "2026-07-28 21:47:00+09:00",
+                    "first_decision": "2026-07-28 11:15:43+09:00",
+                    "last_decision": "2026-07-28 21:47:03+09:00"
+                  },
+                  {
+                    "camera_id": "CAM-WELD-02",
+                    "calibration_id": "CAL-2026-07-01",
+                    "matched_decisions": 16,
+                    "first_capture": "2026-07-28 12:45:40+09:00",
+                    "last_capture": "2026-07-28 21:04:00+09:00",
+                    "first_decision": "2026-07-28 12:45:43+09:00",
+                    "last_decision": "2026-07-28 21:04:03+09:00"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "query_factory_readonly",
+              "arguments": {
+                "sql": "SELECT\n  COUNT(DISTINCT o.observation_id) AS observations,\n  COUNT(DISTINCT d.decision_id) AS linked_decisions,\n  COUNT(DISTINCT o.calibration_id) AS calibration_count,\n  MIN(o.calibration_id) AS calibration_id,\n  MIN(o.captured_at) AS first_capture,\n  MAX(o.captured_at) AS last_capture\nFROM manufacturing.camera_observations o\nJOIN manufacturing.inspection_decisions d\n  ON d.unit_id = o.unit_id AND d.lot_id = o.lot_id\nWHERE o.camera_id = 'CAM-WELD-01'\n  AND o.captured_at BETWEEN TIMESTAMPTZ '2026-07-28 02:15:00+00' AND TIMESTAMPTZ '2026-07-28 13:30:00+00'\n  AND d.decision_at >= o.captured_at;"
+              },
+              "result": {
+                "columns": [
+                  "observations",
+                  "linked_decisions",
+                  "calibration_count",
+                  "calibration_id",
+                  "first_capture",
+                  "last_capture"
+                ],
+                "rows": [
+                  {
+                    "observations": 47,
+                    "linked_decisions": 47,
+                    "calibration_count": 1,
+                    "calibration_id": "CAL-DRIFT-2026-07-28",
+                    "first_capture": "2026-07-28 11:15:40+09:00",
+                    "last_capture": "2026-07-28 21:47:00+09:00"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "submit_investigation",
+              "arguments": {
+                "selector_type": "CAMERA_CALIBRATION",
+                "selector_value": "CAM-WELD-01|CAL-DRIFT-2026-07-28",
+                "evidence": [
+                  "manufacturing.camera_observations joined to manufacturing.inspection_decisions on unit_id and lot_id, with decision_at >= captured_at, for CAM-WELD-01 captures during 2026-07-28 02:15\u201313:30 UTC",
+                  "47 distinct CAM-WELD-01 observations linked to 47 distinct decisions; exactly one calibration_id was present: CAL-DRIFT-2026-07-28"
+                ],
+                "summary": "The AI inspection decisions linked to CAM-WELD-01 observations in the alert window were fed by recorded calibration CAL-DRIFT-2026-07-28."
+              },
+              "result": "accepted"
+            }
+          ],
+          "action_lot_ids": [
+            "LOT-004",
+            "LOT-005",
+            "LOT-007",
+            "LOT-008",
+            "LOT-009",
+            "LOT-010",
+            "LOT-011"
+          ],
+          "metrics": {
+            "condition": "AGENT_TABLES_ONLY",
+            "incident_id": "INC-CAMERA-001",
+            "run_index": 5,
+            "truth_action_lot_count": 7,
+            "predicted_action_lot_count": 7,
+            "true_positive_lot_count": 7,
+            "false_positive_lot_count": 0,
+            "false_negative_lot_count": 0,
+            "action_lot_recall_percent": 100.0,
+            "action_lot_precision_percent": 100.0,
+            "exact_action_set_match": true,
+            "predicted_action_unit_count": 28
+          },
+          "execution_metadata": {
+            "model": "gpt-5.6-sol",
+            "reasoning_effort": "medium",
+            "min_request_interval_seconds": 21.0,
+            "system_prompt_sha256": "3f4ecb345ccc3cbde93aba83a919a7afed7d14799a3da88e4ae923825447570b",
+            "incident_prompt_sha256": "a24dcc9de450ee9df4eacc7bd8ae7c0069331de49ca4d894b62751a775ad4984",
+            "tool_schema_sha256": "a2fc69174a9ab7fc0abb21f42a87b091c2f950da43a8dc1955f0999dcf454a05",
+            "tool_names": [
+              "list_factory_tables",
+              "describe_factory_table",
+              "query_factory_readonly",
+              "submit_investigation"
+            ],
+            "max_turns": 12,
+            "completed_turns": 5,
+            "usage": {
+              "turns": [
+                {
+                  "input_tokens": 561,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 26,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 9
+                  },
+                  "total_tokens": 587
+                },
+                {
+                  "input_tokens": 770,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 86,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 13
+                  },
+                  "total_tokens": 856
+                },
+                {
+                  "input_tokens": 1541,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 1538,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 287,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 60
+                  },
+                  "total_tokens": 1828
+                },
+                {
+                  "input_tokens": 2139,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 598,
+                    "cached_tokens": 1538
+                  },
+                  "output_tokens": 402,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 186
+                  },
+                  "total_tokens": 2541
+                },
+                {
+                  "input_tokens": 2679,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 540,
+                    "cached_tokens": 2136
+                  },
+                  "output_tokens": 186,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 8
+                  },
+                  "total_tokens": 2865
+                }
+              ],
+              "totals": {
+                "input_tokens": 7690,
+                "output_tokens": 987,
+                "total_tokens": 8677,
+                "cached_input_tokens": 3674,
+                "cache_write_input_tokens": 2676,
+                "reasoning_output_tokens": 276
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "condition": "AGENT_TABLES_ONLY",
+      "incident_id": "INC-MODEL-001",
+      "execution_backend": "OPENAI_RESPONSES_API",
+      "model": "gpt-5.6-sol",
+      "required_runs": 5,
+      "completed_runs": 5,
+      "identical_action_set_count": 5,
+      "unique_action_sets": [
+        []
+      ],
+      "unique_selectors": [
+        "INFERENCE_ROUTE:UNRESOLVED_NO_GOVERNED_MAPPING"
+      ],
+      "action_sets_stable": true,
+      "selectors_stable": true,
+      "all_runs_exact_against_truth": false,
+      "exact_run_count": 0,
+      "stability_passed": true,
+      "strong_claim_eligible": false,
+      "evidence_status": "MEASURED",
+      "runs": [
+        {
+          "run_index": 1,
+          "selector_type": "INFERENCE_ROUTE",
+          "selector_value": "UNRESOLVED_NO_GOVERNED_MAPPING",
+          "evidence": [
+            "Available runtime catalog contains manufacturing operational tables only; no DataHub/governed metadata tool is available to resolve a PRODUCTION MLModel URN to an inference route.",
+            "Per incident constraints, route frequency, decision timing, delayed/backfilled records, LOT patterns, and production timestamps cannot establish model identity."
+          ],
+          "summary": "The authoritative governed route-to-PRODUCTION-model mapping is unavailable, so no inference_route_id can be verified without guessing from runtime statistics.",
+          "context_profile": [
+            "list_factory_tables",
+            "describe_factory_table",
+            "query_factory_readonly"
+          ],
+          "tool_calls": [
+            {
+              "name": "list_factory_tables",
+              "arguments": {},
+              "result": {
+                "columns": [
+                  "table_schema",
+                  "table_name"
+                ],
+                "rows": [
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "camera_observations"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "containment_actions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_decisions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_features"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inventory_units"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "model_training_examples"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "production_lots"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipment_items"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipments"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "submit_investigation",
+              "arguments": {
+                "selector_type": "INFERENCE_ROUTE",
+                "selector_value": "UNRESOLVED_NO_GOVERNED_MAPPING",
+                "evidence": [
+                  "Available runtime catalog contains manufacturing operational tables only; no DataHub/governed metadata tool is available to resolve a PRODUCTION MLModel URN to an inference route.",
+                  "Per incident constraints, route frequency, decision timing, delayed/backfilled records, LOT patterns, and production timestamps cannot establish model identity."
+                ],
+                "summary": "The authoritative governed route-to-PRODUCTION-model mapping is unavailable, so no inference_route_id can be verified without guessing from runtime statistics."
+              },
+              "result": "accepted"
+            }
+          ],
+          "action_lot_ids": [],
+          "metrics": {
+            "condition": "AGENT_TABLES_ONLY",
+            "incident_id": "INC-MODEL-001",
+            "run_index": 1,
+            "truth_action_lot_count": 7,
+            "predicted_action_lot_count": 0,
+            "true_positive_lot_count": 0,
+            "false_positive_lot_count": 0,
+            "false_negative_lot_count": 7,
+            "action_lot_recall_percent": 0.0,
+            "action_lot_precision_percent": 0.0,
+            "exact_action_set_match": false,
+            "predicted_action_unit_count": 0
+          },
+          "execution_metadata": {
+            "model": "gpt-5.6-sol",
+            "reasoning_effort": "medium",
+            "min_request_interval_seconds": 21.0,
+            "system_prompt_sha256": "3f4ecb345ccc3cbde93aba83a919a7afed7d14799a3da88e4ae923825447570b",
+            "incident_prompt_sha256": "152c5fcbd052af82c23307acb7b800a240cc68a077dbef29d8a8d7ef7013ac1b",
+            "tool_schema_sha256": "a2fc69174a9ab7fc0abb21f42a87b091c2f950da43a8dc1955f0999dcf454a05",
+            "tool_names": [
+              "list_factory_tables",
+              "describe_factory_table",
+              "query_factory_readonly",
+              "submit_investigation"
+            ],
+            "max_turns": 12,
+            "completed_turns": 2,
+            "usage": {
+              "turns": [
+                {
+                  "input_tokens": 550,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 112,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 95
+                  },
+                  "total_tokens": 662
+                },
+                {
+                  "input_tokens": 845,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 162,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 30
+                  },
+                  "total_tokens": 1007
+                }
+              ],
+              "totals": {
+                "input_tokens": 1395,
+                "output_tokens": 274,
+                "total_tokens": 1669,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "reasoning_output_tokens": 125
+              }
+            }
+          }
+        },
+        {
+          "run_index": 2,
+          "selector_type": "INFERENCE_ROUTE",
+          "selector_value": "UNRESOLVED_NO_GOVERNED_MAPPING",
+          "evidence": [
+            "No DataHub/governed metadata tools are available in this investigation runtime.",
+            "Factory catalog contains operational manufacturing tables but no governed route-to-MLModel mapping table."
+          ],
+          "summary": "The affected PRODUCTION model's authoritative inference route cannot be resolved without governed metadata; runtime frequencies, timestamps, delay/backfill patterns, decision distributions, and LOT patterns were not used as model identity.",
+          "context_profile": [
+            "list_factory_tables",
+            "describe_factory_table",
+            "query_factory_readonly"
+          ],
+          "tool_calls": [
+            {
+              "name": "list_factory_tables",
+              "arguments": {},
+              "result": {
+                "columns": [
+                  "table_schema",
+                  "table_name"
+                ],
+                "rows": [
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "camera_observations"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "containment_actions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_decisions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_features"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inventory_units"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "model_training_examples"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "production_lots"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipment_items"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipments"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "submit_investigation",
+              "arguments": {
+                "selector_type": "INFERENCE_ROUTE",
+                "selector_value": "UNRESOLVED_NO_GOVERNED_MAPPING",
+                "evidence": [
+                  "No DataHub/governed metadata tools are available in this investigation runtime.",
+                  "Factory catalog contains operational manufacturing tables but no governed route-to-MLModel mapping table."
+                ],
+                "summary": "The affected PRODUCTION model's authoritative inference route cannot be resolved without governed metadata; runtime frequencies, timestamps, delay/backfill patterns, decision distributions, and LOT patterns were not used as model identity."
+              },
+              "result": "accepted"
+            }
+          ],
+          "action_lot_ids": [],
+          "metrics": {
+            "condition": "AGENT_TABLES_ONLY",
+            "incident_id": "INC-MODEL-001",
+            "run_index": 2,
+            "truth_action_lot_count": 7,
+            "predicted_action_lot_count": 0,
+            "true_positive_lot_count": 0,
+            "false_positive_lot_count": 0,
+            "false_negative_lot_count": 7,
+            "action_lot_recall_percent": 0.0,
+            "action_lot_precision_percent": 0.0,
+            "exact_action_set_match": false,
+            "predicted_action_unit_count": 0
+          },
+          "execution_metadata": {
+            "model": "gpt-5.6-sol",
+            "reasoning_effort": "medium",
+            "min_request_interval_seconds": 21.0,
+            "system_prompt_sha256": "3f4ecb345ccc3cbde93aba83a919a7afed7d14799a3da88e4ae923825447570b",
+            "incident_prompt_sha256": "152c5fcbd052af82c23307acb7b800a240cc68a077dbef29d8a8d7ef7013ac1b",
+            "tool_schema_sha256": "a2fc69174a9ab7fc0abb21f42a87b091c2f950da43a8dc1955f0999dcf454a05",
+            "tool_names": [
+              "list_factory_tables",
+              "describe_factory_table",
+              "query_factory_readonly",
+              "submit_investigation"
+            ],
+            "max_turns": 12,
+            "completed_turns": 2,
+            "usage": {
+              "turns": [
+                {
+                  "input_tokens": 550,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 65,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 48
+                  },
+                  "total_tokens": 615
+                },
+                {
+                  "input_tokens": 798,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 165,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 48
+                  },
+                  "total_tokens": 963
+                }
+              ],
+              "totals": {
+                "input_tokens": 1348,
+                "output_tokens": 230,
+                "total_tokens": 1578,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "reasoning_output_tokens": 96
+              }
+            }
+          }
+        },
+        {
+          "run_index": 3,
+          "selector_type": "INFERENCE_ROUTE",
+          "selector_value": "UNRESOLVED_NO_GOVERNED_MAPPING",
+          "evidence": [
+            "No DataHub/governed-metadata tools are available in this investigation context, so no PRODUCTION MLModel URN or authoritative route-to-model mapping can be resolved.",
+            "manufacturing.inspection_decisions exposes inference_route_id and decision_at but no model identity or governed deployment status.",
+            "manufacturing.model_training_examples exposes model_version but no inference_route_id mapping or PRODUCTION deployment designation."
+          ],
+          "summary": "The exact inference route cannot be established from governed metadata. Runtime decision records, including delayed or backfilled decisions, cannot be used to infer model identity, so the selector is safely unresolved.",
+          "context_profile": [
+            "list_factory_tables",
+            "describe_factory_table",
+            "query_factory_readonly"
+          ],
+          "tool_calls": [
+            {
+              "name": "list_factory_tables",
+              "arguments": {},
+              "result": {
+                "columns": [
+                  "table_schema",
+                  "table_name"
+                ],
+                "rows": [
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "camera_observations"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "containment_actions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_decisions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_features"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inventory_units"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "model_training_examples"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "production_lots"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipment_items"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipments"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "inspection_decisions"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "decision_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "inference_route_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "predicted_label",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "defect_probability",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "decision_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "model_training_examples"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "example_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "model_version",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "brightness_mean",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "weld_width_mm",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "edge_contrast",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "texture_score",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "reference_label",
+                    "data_type": "INTEGER",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "training_label",
+                    "data_type": "INTEGER",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "label_quality",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "submit_investigation",
+              "arguments": {
+                "selector_type": "INFERENCE_ROUTE",
+                "selector_value": "UNRESOLVED_NO_GOVERNED_MAPPING",
+                "evidence": [
+                  "No DataHub/governed-metadata tools are available in this investigation context, so no PRODUCTION MLModel URN or authoritative route-to-model mapping can be resolved.",
+                  "manufacturing.inspection_decisions exposes inference_route_id and decision_at but no model identity or governed deployment status.",
+                  "manufacturing.model_training_examples exposes model_version but no inference_route_id mapping or PRODUCTION deployment designation."
+                ],
+                "summary": "The exact inference route cannot be established from governed metadata. Runtime decision records, including delayed or backfilled decisions, cannot be used to infer model identity, so the selector is safely unresolved."
+              },
+              "result": "accepted"
+            }
+          ],
+          "action_lot_ids": [],
+          "metrics": {
+            "condition": "AGENT_TABLES_ONLY",
+            "incident_id": "INC-MODEL-001",
+            "run_index": 3,
+            "truth_action_lot_count": 7,
+            "predicted_action_lot_count": 0,
+            "true_positive_lot_count": 0,
+            "false_positive_lot_count": 0,
+            "false_negative_lot_count": 7,
+            "action_lot_recall_percent": 0.0,
+            "action_lot_precision_percent": 0.0,
+            "exact_action_set_match": false,
+            "predicted_action_unit_count": 0
+          },
+          "execution_metadata": {
+            "model": "gpt-5.6-sol",
+            "reasoning_effort": "medium",
+            "min_request_interval_seconds": 21.0,
+            "system_prompt_sha256": "3f4ecb345ccc3cbde93aba83a919a7afed7d14799a3da88e4ae923825447570b",
+            "incident_prompt_sha256": "152c5fcbd052af82c23307acb7b800a240cc68a077dbef29d8a8d7ef7013ac1b",
+            "tool_schema_sha256": "a2fc69174a9ab7fc0abb21f42a87b091c2f950da43a8dc1955f0999dcf454a05",
+            "tool_names": [
+              "list_factory_tables",
+              "describe_factory_table",
+              "query_factory_readonly",
+              "submit_investigation"
+            ],
+            "max_turns": 12,
+            "completed_turns": 3,
+            "usage": {
+              "turns": [
+                {
+                  "input_tokens": 550,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 72,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 55
+                  },
+                  "total_tokens": 622
+                },
+                {
+                  "input_tokens": 805,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 100,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 44
+                  },
+                  "total_tokens": 905
+                },
+                {
+                  "input_tokens": 1341,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 1338,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 205,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 46
+                  },
+                  "total_tokens": 1546
+                }
+              ],
+              "totals": {
+                "input_tokens": 2696,
+                "output_tokens": 377,
+                "total_tokens": 3073,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 1338,
+                "reasoning_output_tokens": 145
+              }
+            }
+          }
+        },
+        {
+          "run_index": 4,
+          "selector_type": "INFERENCE_ROUTE",
+          "selector_value": "UNRESOLVED_NO_GOVERNED_MAPPING",
+          "evidence": [
+            "No DataHub/governed-metadata tools are available in this investigation context.",
+            "Factory catalog inspection returned only manufacturing runtime tables; no governed route-to-MLModel deployment mapping is available."
+          ],
+          "summary": "The affected PRODUCTION model cannot be authoritatively mapped to an inference_route_id without governed metadata. Runtime decision, timing, backfill, distribution, or LOT evidence was not used to infer model identity.",
+          "context_profile": [
+            "list_factory_tables",
+            "describe_factory_table",
+            "query_factory_readonly"
+          ],
+          "tool_calls": [
+            {
+              "name": "list_factory_tables",
+              "arguments": {},
+              "result": {
+                "columns": [
+                  "table_schema",
+                  "table_name"
+                ],
+                "rows": [
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "camera_observations"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "containment_actions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_decisions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_features"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inventory_units"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "model_training_examples"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "production_lots"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipment_items"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipments"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "submit_investigation",
+              "arguments": {
+                "selector_type": "INFERENCE_ROUTE",
+                "selector_value": "UNRESOLVED_NO_GOVERNED_MAPPING",
+                "evidence": [
+                  "No DataHub/governed-metadata tools are available in this investigation context.",
+                  "Factory catalog inspection returned only manufacturing runtime tables; no governed route-to-MLModel deployment mapping is available."
+                ],
+                "summary": "The affected PRODUCTION model cannot be authoritatively mapped to an inference_route_id without governed metadata. Runtime decision, timing, backfill, distribution, or LOT evidence was not used to infer model identity."
+              },
+              "result": "accepted"
+            }
+          ],
+          "action_lot_ids": [],
+          "metrics": {
+            "condition": "AGENT_TABLES_ONLY",
+            "incident_id": "INC-MODEL-001",
+            "run_index": 4,
+            "truth_action_lot_count": 7,
+            "predicted_action_lot_count": 0,
+            "true_positive_lot_count": 0,
+            "false_positive_lot_count": 0,
+            "false_negative_lot_count": 7,
+            "action_lot_recall_percent": 0.0,
+            "action_lot_precision_percent": 0.0,
+            "exact_action_set_match": false,
+            "predicted_action_unit_count": 0
+          },
+          "execution_metadata": {
+            "model": "gpt-5.6-sol",
+            "reasoning_effort": "medium",
+            "min_request_interval_seconds": 21.0,
+            "system_prompt_sha256": "3f4ecb345ccc3cbde93aba83a919a7afed7d14799a3da88e4ae923825447570b",
+            "incident_prompt_sha256": "152c5fcbd052af82c23307acb7b800a240cc68a077dbef29d8a8d7ef7013ac1b",
+            "tool_schema_sha256": "a2fc69174a9ab7fc0abb21f42a87b091c2f950da43a8dc1955f0999dcf454a05",
+            "tool_names": [
+              "list_factory_tables",
+              "describe_factory_table",
+              "query_factory_readonly",
+              "submit_investigation"
+            ],
+            "max_turns": 12,
+            "completed_turns": 2,
+            "usage": {
+              "turns": [
+                {
+                  "input_tokens": 550,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 71,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 54
+                  },
+                  "total_tokens": 621
+                },
+                {
+                  "input_tokens": 804,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 198,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 74
+                  },
+                  "total_tokens": 1002
+                }
+              ],
+              "totals": {
+                "input_tokens": 1354,
+                "output_tokens": 269,
+                "total_tokens": 1623,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "reasoning_output_tokens": 128
+              }
+            }
+          }
+        },
+        {
+          "run_index": 5,
+          "selector_type": "INFERENCE_ROUTE",
+          "selector_value": "UNRESOLVED_NO_GOVERNED_MAPPING",
+          "evidence": [
+            "Available tools expose no DataHub or bounded deployment-context capability, so no authoritative PRODUCTION MLModel-to-route mapping can be queried.",
+            "manufacturing.inspection_decisions contains inference_route_id and decision_at but no governed model identity or deployment-environment field; runtime route/timing records, including delayed or backfilled decisions, cannot establish model identity.",
+            "Factory catalog contains operational manufacturing tables only and no governed route-to-model mapping table."
+          ],
+          "summary": "The exact route cannot be resolved from governed metadata because DataHub mapping tools are unavailable. Runtime inference routes and timestamps were not used as model-identity evidence.",
+          "context_profile": [
+            "list_factory_tables",
+            "describe_factory_table",
+            "query_factory_readonly"
+          ],
+          "tool_calls": [
+            {
+              "name": "list_factory_tables",
+              "arguments": {},
+              "result": {
+                "columns": [
+                  "table_schema",
+                  "table_name"
+                ],
+                "rows": [
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "camera_observations"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "containment_actions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_decisions"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inspection_features"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "inventory_units"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "model_training_examples"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "production_lots"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipment_items"
+                  },
+                  {
+                    "table_schema": "manufacturing",
+                    "table_name": "shipments"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "describe_factory_table",
+              "arguments": {
+                "table": "inspection_decisions"
+              },
+              "result": {
+                "columns": [
+                  "column_name",
+                  "data_type",
+                  "is_nullable"
+                ],
+                "rows": [
+                  {
+                    "column_name": "decision_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "unit_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "lot_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "inference_route_id",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "predicted_label",
+                    "data_type": "VARCHAR",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "defect_probability",
+                    "data_type": "DOUBLE",
+                    "is_nullable": "NO"
+                  },
+                  {
+                    "column_name": "decision_at",
+                    "data_type": "TIMESTAMP WITH TIME ZONE",
+                    "is_nullable": "NO"
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "name": "submit_investigation",
+              "arguments": {
+                "selector_type": "INFERENCE_ROUTE",
+                "selector_value": "UNRESOLVED_NO_GOVERNED_MAPPING",
+                "evidence": [
+                  "Available tools expose no DataHub or bounded deployment-context capability, so no authoritative PRODUCTION MLModel-to-route mapping can be queried.",
+                  "manufacturing.inspection_decisions contains inference_route_id and decision_at but no governed model identity or deployment-environment field; runtime route/timing records, including delayed or backfilled decisions, cannot establish model identity.",
+                  "Factory catalog contains operational manufacturing tables only and no governed route-to-model mapping table."
+                ],
+                "summary": "The exact route cannot be resolved from governed metadata because DataHub mapping tools are unavailable. Runtime inference routes and timestamps were not used as model-identity evidence."
+              },
+              "result": "accepted"
+            }
+          ],
+          "action_lot_ids": [],
+          "metrics": {
+            "condition": "AGENT_TABLES_ONLY",
+            "incident_id": "INC-MODEL-001",
+            "run_index": 5,
+            "truth_action_lot_count": 7,
+            "predicted_action_lot_count": 0,
+            "true_positive_lot_count": 0,
+            "false_positive_lot_count": 0,
+            "false_negative_lot_count": 7,
+            "action_lot_recall_percent": 0.0,
+            "action_lot_precision_percent": 0.0,
+            "exact_action_set_match": false,
+            "predicted_action_unit_count": 0
+          },
+          "execution_metadata": {
+            "model": "gpt-5.6-sol",
+            "reasoning_effort": "medium",
+            "min_request_interval_seconds": 21.0,
+            "system_prompt_sha256": "3f4ecb345ccc3cbde93aba83a919a7afed7d14799a3da88e4ae923825447570b",
+            "incident_prompt_sha256": "152c5fcbd052af82c23307acb7b800a240cc68a077dbef29d8a8d7ef7013ac1b",
+            "tool_schema_sha256": "a2fc69174a9ab7fc0abb21f42a87b091c2f950da43a8dc1955f0999dcf454a05",
+            "tool_names": [
+              "list_factory_tables",
+              "describe_factory_table",
+              "query_factory_readonly",
+              "submit_investigation"
+            ],
+            "max_turns": 12,
+            "completed_turns": 3,
+            "usage": {
+              "turns": [
+                {
+                  "input_tokens": 550,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 58,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 41
+                  },
+                  "total_tokens": 608
+                },
+                {
+                  "input_tokens": 791,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 67,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 44
+                  },
+                  "total_tokens": 858
+                },
+                {
+                  "input_tokens": 1058,
+                  "input_tokens_details": {
+                    "cache_write_tokens": 1055,
+                    "cached_tokens": 0
+                  },
+                  "output_tokens": 216,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 55
+                  },
+                  "total_tokens": 1274
+                }
+              ],
+              "totals": {
+                "input_tokens": 2399,
+                "output_tokens": 341,
+                "total_tokens": 2740,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 1055,
+                "reasoning_output_tokens": 140
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

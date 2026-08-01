@@ -20,6 +20,9 @@
 8. Open [`leakage-audit.json`](leakage-audit.json): all 13 declared model-route heuristics are
    shown. Ten fail and three outcome-distribution policies guess correctly; neither result is
    suppressed.
+9. Open [`three-condition-benchmark.json`](three-condition-benchmark.json): on the model incident,
+   Agent + DataHub is exact 5/5; the identical tables-only Agent safely abstains 5/5 rather than
+   guessing an ungoverned route; the timestamp heuristic misses `LOT-002`.
 
 For an answer-first evidence map, see [`judge-summary.md`](judge-summary.md).
 
@@ -53,6 +56,13 @@ Current verified artifacts:
 - `adversarial-baselines.json`: five publishable deterministic selector baselines.
 - `leakage-audit.json`: the complete declared frequency, recency, LOT-ID, unit-count, and
   prediction-distribution audit.
+- `stability-datahub.json`: ten measured OpenAI Agent runs; both incidents are exact and stable
+  5/5 with full traces and usage metadata.
+- `stability-tables-only.json`: ten measured runs under the same model, prompt, and DuckDB access;
+  camera is exact 5/5 and model identity safely abstains 5/5 with seven false negatives reported.
+- `three-condition-benchmark.json`: controlled Agent comparison plus deterministic timestamp and
+  adversarial baselines. Its control audit verifies matched model, effort, system prompt, and
+  incident prompt hashes.
 - `ui-e2e-smoke.json`: browser-verified Streamlit path across both incident views, human
   approval, Mock MES execution, and governed DataHub write-back.
 - `non-windows-clean-clone.json`: fresh Debian/Python 3.11 public-clone verification for
@@ -66,10 +76,9 @@ The generator also writes deterministic v1 and v2 logistic-regression artifacts 
 `work/models/`. Their hashes and training-label corruption counts are recorded in
 `synthetic-data-summary.json`; a clean clone regenerates them rather than committing binaries.
 
-Measured `stability-datahub.json`, `stability-tables-only.json`, full agent traces, approval
-records, and write-back receipts are added only after real backend execution. Scripted test
-backends are labeled `TEST_ONLY`. Completed results are never suppressed: exact 5/5 DataHub
-accuracy gates strong public wording rather than row publication.
+Measured `stability-datahub.json` and `stability-tables-only.json` contain real Responses API
+executions. Scripted test backends are labeled `TEST_ONLY`. Completed results are never
+suppressed: exact 5/5 DataHub accuracy gates strong public wording rather than row publication.
 
 | Claim | Status | Evidence |
 |---|---|---|
@@ -81,4 +90,4 @@ accuracy gates strong public wording rather than row publication.
 | Eight-operation governed write-back | VERIFIED | `governed-writeback-live.json` |
 | Approval → MES → write-back UI path | VERIFIED | `ui-e2e-smoke.json` |
 | Non-Windows clean clone | VERIFIED | `non-windows-clean-clone.json` |
-| Agent + DataHub vs tables-only LLM ablation | GATED | Published only after real 5/5 runs |
+| Agent + DataHub vs tables-only LLM ablation | VERIFIED | `three-condition-benchmark.json` |

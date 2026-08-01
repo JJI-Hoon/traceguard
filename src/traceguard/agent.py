@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -30,6 +31,7 @@ from traceguard.containment import (
 
 ProfileName = Literal["DATAHUB_CONTEXT", "TABLES_ONLY"]
 SelectorType = Literal["CAMERA_CALIBRATION", "INFERENCE_ROUTE"]
+UNRESOLVED_MODEL_ROUTE = "UNRESOLVED_NO_GOVERNED_MAPPING"
 
 SYSTEM_INSTRUCTIONS = """\
 You investigate silent production ML quality failures.
@@ -39,15 +41,19 @@ inspect catalog context and factory tables. Do not classify risk, invent LOTs, o
 actions. Do not use production time alone as exposure evidence when a camera calibration or
 governed inference route can be resolved.
 
-For a model incident, do not treat route frequency or prediction distributions as model identity.
+For a model incident, do not treat route frequency, prediction distributions, decision timing,
+delay/backfill patterns, or LOT patterns as model identity.
 When DataHub tools are available, search for candidate MLModel URNs and use the bounded deployment
 context tool to select the model explicitly marked PRODUCTION. When DataHub tools are absent,
-report only the selector supported by the remaining table evidence.
+do not guess a route from runtime statistics. Submit UNRESOLVED_NO_GOVERNED_MAPPING as the
+selector_value and explain that the governed route-to-model mapping is unavailable. This safe
+abstention is preferable to containment against an unverified route.
 
 Finish by calling submit_investigation exactly once with:
 - selector_type: CAMERA_CALIBRATION or INFERENCE_ROUTE
 - selector_value: camera_id|calibration_id for camera incidents, or the opaque inference route
-  mapped to the affected production model in DataHub
+  mapped to the affected production model in DataHub, or UNRESOLVED_NO_GOVERNED_MAPPING when
+  that authoritative mapping is unavailable
 - evidence: concise evidence references, including DataHub URNs when DataHub tools are available
 - summary: a short factual explanation
 """
@@ -178,9 +184,15 @@ class ReadOnlyDuckDBTools:
             columns = [item[0] for item in cursor.description]
             rows = cursor.fetchmany(self.max_rows + 1)
         truncated = len(rows) > self.max_rows
+        json_safe_rows = json.loads(
+            json.dumps(
+                [dict(zip(columns, row, strict=True)) for row in rows[: self.max_rows]],
+                default=str,
+            )
+        )
         return {
             "columns": columns,
-            "rows": [dict(zip(columns, row, strict=True)) for row in rows[: self.max_rows]],
+            "rows": json_safe_rows,
             "truncated": truncated,
         }
 
@@ -328,7 +340,12 @@ class DataHubMCPGateway:
         self.mutation_enabled = mutation_enabled
 
     def call(self, name: str, arguments: dict[str, Any]) -> Any:
-        return asyncio.run(self._call(name, arguments))
+        from fastmcp.exceptions import ToolError
+
+        try:
+            return asyncio.run(self._call(name, arguments))
+        except ToolError as exc:
+            raise RuntimeError(f"DataHub MCP tool {name!r} failed: {exc}") from exc
 
     async def _call(self, name: str, arguments: dict[str, Any]) -> Any:
         from fastmcp import Client
@@ -417,13 +434,16 @@ def build_tool_profile(
         ToolDefinition(
             name="datahub_search",
             description=(
-                "Search DataHub metadata. Start full-text queries with /q. Returns entity URNs "
-                "and catalog metadata."
+                "Search DataHub metadata. Start full-text queries with /q and set filter to null. "
+                "Returns entity URNs and catalog metadata."
             ),
             parameters=_object_schema(
                 {
                     "query": {"type": "string"},
-                    "filter": {"type": ["string", "null"]},
+                    "filter": {
+                        "type": "null",
+                        "description": "Always null; this bounded tool does not expose filter DSL.",
+                    },
                     "num_results": {"type": "integer", "minimum": 1, "maximum": 20},
                 },
                 ["query", "filter", "num_results"],
@@ -530,7 +550,21 @@ class OpenAIResponsesBackend:
             "max",
         }:
             raise ValueError("OPENAI_REASONING_EFFORT is not supported")
+        self.min_request_interval_seconds = float(
+            os.getenv("OPENAI_MIN_REQUEST_INTERVAL_SECONDS", "0")
+        )
+        if self.min_request_interval_seconds < 0:
+            raise ValueError("OPENAI_MIN_REQUEST_INTERVAL_SECONDS must be non-negative")
+        self._last_request_started_at: float | None = None
         self.client = OpenAI()
+
+    def _pace_request(self) -> None:
+        if self._last_request_started_at is not None:
+            elapsed = time.monotonic() - self._last_request_started_at
+            remaining = self.min_request_interval_seconds - elapsed
+            if remaining > 0:
+                time.sleep(remaining)
+        self._last_request_started_at = time.monotonic()
 
     def respond(
         self,
@@ -539,6 +573,7 @@ class OpenAIResponsesBackend:
         input_items: list[dict[str, Any]],
         tools: list[dict[str, Any]],
     ) -> BackendTurn:
+        self._pace_request()
         response = self.client.responses.create(
             model=self.model,
             instructions=instructions,
@@ -662,6 +697,11 @@ class InvestigationAgent:
                             "reasoning_effort": getattr(
                                 self.backend,
                                 "reasoning_effort",
+                                None,
+                            ),
+                            "min_request_interval_seconds": getattr(
+                                self.backend,
+                                "min_request_interval_seconds",
                                 None,
                             ),
                             "system_prompt_sha256": _canonical_sha256(

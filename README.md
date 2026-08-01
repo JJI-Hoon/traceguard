@@ -55,6 +55,20 @@ remains as a third baseline. Every LLM condition is repeated five times.
 Each stability artifact includes the complete read-only tool trace, evidence, selector, context
 profile, and deterministic action set for every run.
 
+Measured results on the pristine fixture (`gpt-5.6-sol`, medium effort, five runs per incident):
+
+| Model incident condition | Exact runs | Recall | Precision | FP | FN | Governed behavior |
+|---|---:|---:|---:|---:|---:|---|
+| Agent + DataHub | 5/5 | 100% | 100% | 0 | 0 | Resolves PRODUCTION v2 to `route-c91e` |
+| Same Agent, tables only | 0/5 | 0% | 0% | 0 | 7 | Safely abstains; does not guess model identity |
+| Timestamp heuristic | 0/1 | 85.7% | 50% | 6 | 1 | Misses backfilled `LOT-002` |
+
+The tables-only Agent is intentionally governed to return
+`UNRESOLVED_NO_GOVERNED_MAPPING` instead of treating route frequency, outcomes, timestamps, or
+backfill patterns as authoritative model identity. All five abstentions and all false negatives
+remain in the public report. The camera incident is also reported: both Agent profiles are exact
+5/5 because the camera/calibration selector is directly supported by runtime observations.
+
 For the model incident, factory decision rows expose only an opaque `inference_route_id`. The
 route-to-model-version and deployment mapping exists only in governed DataHub MLModel metadata;
 `model_version` is intentionally absent from the runtime decision table.
@@ -146,6 +160,9 @@ comparison report:
 make measured
 ```
 
+Starter API projects with an RPM 3 limit can set
+`OPENAI_MIN_REQUEST_INTERVAL_SECONDS=21`; the same pacing applies to both Agent profiles.
+
 The code marks scripted or fake backends `TEST_ONLY`; those results must not be presented as
 measured benchmark evidence. The report includes every completed run, even when it is unstable or
 wrong. Exact 5/5 DataHub accuracy, stable selectors/action sets, and matched execution metadata
@@ -172,6 +189,12 @@ gate strong comparative wording only; they never remove rows.
   bash entrypoint syntax check.
 - [Time-window baseline](examples/time-only-baseline.json): eight camera false positives and one
   model-incident false negative.
+- [Measured controlled Agent ablation](examples/three-condition-benchmark.json): complete
+  five-run DataHub and tables-only results plus deterministic baselines; no completed row is
+  suppressed.
+- [DataHub Agent traces](examples/stability-datahub.json) and
+  [tables-only Agent traces](examples/stability-tables-only.json): every selector, tool call,
+  action set, prompt hash, model setting, and token-usage receipt.
 - [Adversarial tables-only baselines](examples/adversarial-baselines.json): five named selector
   policies evaluated without using truth during selection.
 - [Leakage audit](examples/leakage-audit.json): the complete declared frequency, recency, LOT-ID,
@@ -193,7 +216,8 @@ uv run ruff check .
 ```
 
 The current suite covers fixture invariants, real logistic-model generation, exposure resolution,
-the three-condition benchmark schema, safe read-only agent tools, five-run stability, approval
+the three-condition benchmark schema, pristine-fixture leakage rejection, safe read-only agent
+tools, five-run stability, approval
 fingerprints, idempotent Mock MES actions, the FastAPI surface, GraphQL wrappers, and governed
 DataHub write-back.
 
