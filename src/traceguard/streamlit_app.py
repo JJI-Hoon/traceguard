@@ -675,8 +675,8 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    st.subheader("Why DataHub changes the answer")
     if incident_id == "INC-MODEL-001":
+        st.subheader("Why DataHub changes the answer")
         st.markdown(
             "Factory decisions contain only an opaque `inference_route_id`. DataHub MLModel "
             "metadata supplies the governed mapping from **PRODUCTION v2** to that route; the "
@@ -687,9 +687,12 @@ def main() -> None:
             language=None,
         )
     else:
+        st.subheader("How the sensor path narrows scope")
         st.markdown(
-            "DataHub lineage identifies the camera and calibration path. Three LOTs produced in "
-            "the same time window used another camera and are excluded before containment."
+            "The camera and calibration path is directly supported by runtime observations, so "
+            "both measured Agent profiles are exact 5/5. That path still matters operationally: "
+            "three LOTs in the same time window used another camera and are excluded before "
+            "containment."
         )
         st.code(
             "CAM-WELD-01 + CAL-DRIFT-2026-07-28 → observations → features → decisions → LOTs",
