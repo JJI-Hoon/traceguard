@@ -12,9 +12,15 @@ the governed sensor or model path. TraceGuard then resolves that path through sy
 rows into physical LOTs and shipments, computes a policy-minimal safe containment scope, requires
 human approval, simulates MES actions, and writes the governed result back to DataHub.
 
-The main camera incident narrows **12 exposed LOTs / 47 units** to **7 action LOTs / 28 units**:
-two shipment recalls and five hold-and-reinspection plans. Five exposed LOTs are cleared by
-product susceptibility or downstream QMS evidence.
+The hero model-version incident traces production v2 to an opaque inference route, then narrows
+**15 exposed LOTs / 77 cells** to **7 action LOTs / 42 cells** after clearing **8 LOTs / 35
+cells** with explicit evidence. Two LOTs require shipment recall and five require hold plus
+reinspection. The affected set includes **LOT-002**, a delivered six-cell LOT that timestamp
+triage misses because its decision arrived later through a backfilled route.
+
+The camera fixture remains an honest positive control: **12 exposed LOTs / 47 cells** become **7
+action LOTs / 28 cells**, and both Agent profiles are exact 5/5. No DataHub accuracy advantage is
+claimed for that fixture.
 
 ## What TraceGuard is — and is not
 
@@ -55,7 +61,8 @@ remains as a third baseline. Every LLM condition is repeated five times.
 Each stability artifact includes the complete read-only tool trace, evidence, selector, context
 profile, and deterministic action set for every run.
 
-Measured results on the pristine fixture (`gpt-5.6-sol`, medium effort, five runs per incident):
+Measured results on the pristine fixture (`gpt-5.6-sol`, medium effort, five runs per profile per
+incident; ten Agent runs per incident and twenty total):
 
 | Model incident condition | Exact runs | Recall | Precision | FP | FN | Governed behavior |
 |---|---:|---:|---:|---:|---:|---|

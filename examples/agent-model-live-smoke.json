@@ -1,0 +1,899 @@
+{
+  "investigation": {
+    "incident_id": "INC-MODEL-001",
+    "profile": "DATAHUB_CONTEXT",
+    "selector_type": "INFERENCE_ROUTE",
+    "selector_value": "route-c91e",
+    "evidence": [
+      "DataHub MLModel URN urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v2,PROD) has governed deployment_stage=PRODUCTION and inference_route_id=route-c91e.",
+      "DataHub MLModel URN urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v1,PROD) has deployment_stage=SUPERSEDED and route-7f3a, excluding it as the affected production model.",
+      "manufacturing.inspection_decisions records inference_route_id directly, so the route selector includes delayed or backfilled decisions without relying on decision_at."
+    ],
+    "summary": "The governed PRODUCTION quality detector is quality_detector_v2, mapped to opaque inference route route-c91e. Exposure is selected by inference_route_id rather than production timestamps.",
+    "backend": "OPENAI_RESPONSES_API",
+    "model": "gpt-5.6-sol",
+    "execution_metadata": {
+      "model": "gpt-5.6-sol",
+      "reasoning_effort": "medium",
+      "system_prompt_sha256": "ad29f5c07f7fbc1885dd52e55e69a4f5206c4e67c96eeafd9e3e14770ece9b04",
+      "incident_prompt_sha256": "152c5fcbd052af82c23307acb7b800a240cc68a077dbef29d8a8d7ef7013ac1b",
+      "tool_schema_sha256": "b5c7e32c9581d5ed5059a967e0f8635713ba13125d0f966afad48307694fdb3a",
+      "tool_names": [
+        "list_factory_tables",
+        "describe_factory_table",
+        "query_factory_readonly",
+        "datahub_search",
+        "datahub_get_lineage",
+        "datahub_get_entities",
+        "datahub_get_model_deployment_context",
+        "submit_investigation"
+      ],
+      "max_turns": 12,
+      "completed_turns": 4,
+      "usage": {
+        "turns": [
+          {
+            "input_tokens": 747,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens": 105,
+            "output_tokens_details": {
+              "reasoning_tokens": 33
+            },
+            "total_tokens": 852
+          },
+          {
+            "input_tokens": 1265,
+            "input_tokens_details": {
+              "cache_write_tokens": 1262,
+              "cached_tokens": 0
+            },
+            "output_tokens": 138,
+            "output_tokens_details": {
+              "reasoning_tokens": 27
+            },
+            "total_tokens": 1403
+          },
+          {
+            "input_tokens": 3022,
+            "input_tokens_details": {
+              "cache_write_tokens": 1757,
+              "cached_tokens": 1262
+            },
+            "output_tokens": 189,
+            "output_tokens_details": {
+              "reasoning_tokens": 13
+            },
+            "total_tokens": 3211
+          },
+          {
+            "input_tokens": 4308,
+            "input_tokens_details": {
+              "cache_write_tokens": 1286,
+              "cached_tokens": 3019
+            },
+            "output_tokens": 316,
+            "output_tokens_details": {
+              "reasoning_tokens": 114
+            },
+            "total_tokens": 4624
+          }
+        ],
+        "totals": {
+          "input_tokens": 9342,
+          "output_tokens": 748,
+          "total_tokens": 10090,
+          "cached_input_tokens": 4281,
+          "cache_write_input_tokens": 4305,
+          "reasoning_output_tokens": 187
+        }
+      }
+    },
+    "tool_calls": [
+      {
+        "name": "datahub_search",
+        "arguments": {
+          "query": "/q production quality detector silent miss-rate INC-MODEL-001",
+          "filter": null,
+          "num_results": 20
+        },
+        "result": {
+          "start": 0,
+          "count": 20,
+          "total": 0,
+          "facets": [
+            {
+              "field": "_entityType",
+              "displayName": "Type",
+              "aggregations": [
+                {
+                  "value": "DATA_JOB",
+                  "count": 0
+                },
+                {
+                  "value": "DATA_FLOW",
+                  "count": 0
+                },
+                {
+                  "value": "CORP_USER",
+                  "count": 0
+                },
+                {
+                  "value": "DATASET",
+                  "count": 0
+                },
+                {
+                  "value": "DOCUMENT",
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "field": "removed",
+              "displayName": "removed",
+              "aggregations": [
+                {
+                  "value": "true",
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "field": "entity",
+              "displayName": "Type",
+              "aggregations": [
+                {
+                  "value": "DATA_FLOW",
+                  "count": 0
+                },
+                {
+                  "value": "CORP_USER",
+                  "count": 0
+                },
+                {
+                  "value": "DATASET",
+                  "count": 0
+                },
+                {
+                  "value": "DATA_JOB",
+                  "count": 0
+                },
+                {
+                  "value": "DOCUMENT",
+                  "count": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "list_factory_tables",
+        "arguments": {},
+        "result": {
+          "columns": [
+            "table_schema",
+            "table_name"
+          ],
+          "rows": [
+            {
+              "table_schema": "manufacturing",
+              "table_name": "camera_observations"
+            },
+            {
+              "table_schema": "manufacturing",
+              "table_name": "containment_actions"
+            },
+            {
+              "table_schema": "manufacturing",
+              "table_name": "inspection_decisions"
+            },
+            {
+              "table_schema": "manufacturing",
+              "table_name": "inspection_features"
+            },
+            {
+              "table_schema": "manufacturing",
+              "table_name": "inventory_units"
+            },
+            {
+              "table_schema": "manufacturing",
+              "table_name": "model_training_examples"
+            },
+            {
+              "table_schema": "manufacturing",
+              "table_name": "production_lots"
+            },
+            {
+              "table_schema": "manufacturing",
+              "table_name": "shipment_items"
+            },
+            {
+              "table_schema": "manufacturing",
+              "table_name": "shipments"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      {
+        "name": "datahub_search",
+        "arguments": {
+          "query": "/q quality detector",
+          "filter": null,
+          "num_results": 20
+        },
+        "result": {
+          "start": 0,
+          "count": 20,
+          "total": 4,
+          "searchResults": [
+            {
+              "entity": {
+                "urn": "urn:li:mlModelGroup:(urn:li:dataPlatform:traceguard,quality_detector,PROD)"
+              }
+            },
+            {
+              "entity": {
+                "urn": "urn:li:dataJob:(urn:li:dataFlow:(traceguard,quality_model_pipeline,PROD),train_quality_detector)"
+              }
+            },
+            {
+              "entity": {
+                "urn": "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v1,PROD)"
+              }
+            },
+            {
+              "entity": {
+                "urn": "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v2,PROD)"
+              }
+            }
+          ],
+          "facets": [
+            {
+              "field": "_entityType\u241etypeNames",
+              "displayName": "Type\u241eSub Type",
+              "aggregations": [
+                {
+                  "value": "MLMODEL",
+                  "count": 2
+                },
+                {
+                  "value": "DATA_JOB",
+                  "count": 1
+                },
+                {
+                  "value": "MLMODEL_GROUP",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "field": "_entityType",
+              "displayName": "Type",
+              "aggregations": [
+                {
+                  "value": "MLMODEL",
+                  "count": 2
+                },
+                {
+                  "value": "DATA_JOB",
+                  "count": 1
+                },
+                {
+                  "value": "MLMODEL_GROUP",
+                  "count": 1
+                },
+                {
+                  "value": "DATA_FLOW",
+                  "count": 0
+                },
+                {
+                  "value": "CORP_USER",
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "field": "origin",
+              "displayName": "Environment",
+              "aggregations": [
+                {
+                  "value": "PROD",
+                  "count": 3
+                }
+              ]
+            },
+            {
+              "field": "deprecated",
+              "displayName": "Deprecated",
+              "aggregations": [
+                {
+                  "value": "true",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "field": "env",
+              "displayName": "Environment",
+              "aggregations": [
+                {
+                  "value": "PROD",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "field": "platform",
+              "displayName": "Platform",
+              "aggregations": [
+                {
+                  "value": "urn:li:dataPlatform:traceguard",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "field": "tags",
+              "displayName": "Tagged With",
+              "aggregations": [
+                {
+                  "value": "urn:li:tag:TRACEGUARD_AMBER",
+                  "count": 1
+                },
+                {
+                  "value": "urn:li:tag:TRACEGUARD_RED",
+                  "count": 1
+                },
+                {
+                  "value": "urn:li:tag:TRACEGUARD_QUARANTINED",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "field": "removed",
+              "displayName": "removed",
+              "aggregations": [
+                {
+                  "value": "true",
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "field": "entity",
+              "displayName": "Type",
+              "aggregations": [
+                {
+                  "value": "MLMODEL",
+                  "count": 2
+                },
+                {
+                  "value": "MLMODEL_GROUP",
+                  "count": 1
+                },
+                {
+                  "value": "DATA_JOB",
+                  "count": 1
+                },
+                {
+                  "value": "DATA_FLOW",
+                  "count": 0
+                },
+                {
+                  "value": "CORP_USER",
+                  "count": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "datahub_search",
+        "arguments": {
+          "query": "/q MLModel production",
+          "filter": null,
+          "num_results": 20
+        },
+        "result": {
+          "start": 0,
+          "count": 20,
+          "total": 2,
+          "searchResults": [
+            {
+              "entity": {
+                "urn": "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v1,PROD)"
+              }
+            },
+            {
+              "entity": {
+                "urn": "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v2,PROD)"
+              }
+            }
+          ],
+          "facets": [
+            {
+              "field": "_entityType\u241etypeNames",
+              "displayName": "Type\u241eSub Type",
+              "aggregations": [
+                {
+                  "value": "MLMODEL",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "field": "_entityType",
+              "displayName": "Type",
+              "aggregations": [
+                {
+                  "value": "MLMODEL",
+                  "count": 2
+                },
+                {
+                  "value": "DATA_JOB",
+                  "count": 0
+                },
+                {
+                  "value": "DATA_FLOW",
+                  "count": 0
+                },
+                {
+                  "value": "CORP_USER",
+                  "count": 0
+                },
+                {
+                  "value": "DATASET",
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "field": "origin",
+              "displayName": "Environment",
+              "aggregations": [
+                {
+                  "value": "PROD",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "field": "deprecated",
+              "displayName": "Deprecated",
+              "aggregations": [
+                {
+                  "value": "true",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "field": "platform",
+              "displayName": "Platform",
+              "aggregations": [
+                {
+                  "value": "urn:li:dataPlatform:traceguard",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "field": "tags",
+              "displayName": "Tagged With",
+              "aggregations": [
+                {
+                  "value": "urn:li:tag:TRACEGUARD_AMBER",
+                  "count": 1
+                },
+                {
+                  "value": "urn:li:tag:TRACEGUARD_RED",
+                  "count": 1
+                },
+                {
+                  "value": "urn:li:tag:TRACEGUARD_QUARANTINED",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "field": "removed",
+              "displayName": "removed",
+              "aggregations": [
+                {
+                  "value": "true",
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "field": "entity",
+              "displayName": "Type",
+              "aggregations": [
+                {
+                  "value": "MLMODEL",
+                  "count": 2
+                },
+                {
+                  "value": "DATA_FLOW",
+                  "count": 0
+                },
+                {
+                  "value": "CORP_USER",
+                  "count": 0
+                },
+                {
+                  "value": "DATASET",
+                  "count": 0
+                },
+                {
+                  "value": "DATA_JOB",
+                  "count": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "describe_factory_table",
+        "arguments": {
+          "table": "inspection_decisions"
+        },
+        "result": {
+          "columns": [
+            "column_name",
+            "data_type",
+            "is_nullable"
+          ],
+          "rows": [
+            {
+              "column_name": "decision_id",
+              "data_type": "VARCHAR",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "unit_id",
+              "data_type": "VARCHAR",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "lot_id",
+              "data_type": "VARCHAR",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "inference_route_id",
+              "data_type": "VARCHAR",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "predicted_label",
+              "data_type": "VARCHAR",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "defect_probability",
+              "data_type": "DOUBLE",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "decision_at",
+              "data_type": "TIMESTAMP WITH TIME ZONE",
+              "is_nullable": "NO"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      {
+        "name": "describe_factory_table",
+        "arguments": {
+          "table": "model_training_examples"
+        },
+        "result": {
+          "columns": [
+            "column_name",
+            "data_type",
+            "is_nullable"
+          ],
+          "rows": [
+            {
+              "column_name": "example_id",
+              "data_type": "VARCHAR",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "model_version",
+              "data_type": "VARCHAR",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "brightness_mean",
+              "data_type": "DOUBLE",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "weld_width_mm",
+              "data_type": "DOUBLE",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "edge_contrast",
+              "data_type": "DOUBLE",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "texture_score",
+              "data_type": "DOUBLE",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "reference_label",
+              "data_type": "INTEGER",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "training_label",
+              "data_type": "INTEGER",
+              "is_nullable": "NO"
+            },
+            {
+              "column_name": "label_quality",
+              "data_type": "VARCHAR",
+              "is_nullable": "NO"
+            }
+          ],
+          "truncated": false
+        }
+      },
+      {
+        "name": "datahub_get_model_deployment_context",
+        "arguments": {
+          "model_urn": "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v1,PROD)"
+        },
+        "result": {
+          "model_urn": "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v1,PROD)",
+          "deployment_stage": "SUPERSEDED",
+          "inference_route_id": "route-7f3a",
+          "deployed_from": "2026-07-01T00:00:00Z",
+          "deployed_until": "2026-07-28T13:30:00Z",
+          "training_jobs": [
+            "urn:li:dataJob:(urn:li:dataFlow:(traceguard,quality_model_pipeline,PROD),train_quality_detector)"
+          ],
+          "downstream_jobs": [
+            "urn:li:dataJob:(urn:li:dataFlow:(traceguard,quality_model_pipeline,PROD),run_quality_inference)"
+          ],
+          "source": "DataHub MLModelProperties.customProperties"
+        }
+      },
+      {
+        "name": "datahub_get_model_deployment_context",
+        "arguments": {
+          "model_urn": "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v2,PROD)"
+        },
+        "result": {
+          "model_urn": "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v2,PROD)",
+          "deployment_stage": "PRODUCTION",
+          "inference_route_id": "route-c91e",
+          "deployed_from": "2026-07-28T13:30:00Z",
+          "deployed_until": "OPEN",
+          "training_jobs": [
+            "urn:li:dataJob:(urn:li:dataFlow:(traceguard,quality_model_pipeline,PROD),train_quality_detector)"
+          ],
+          "downstream_jobs": [
+            "urn:li:dataJob:(urn:li:dataFlow:(traceguard,quality_model_pipeline,PROD),run_quality_inference)"
+          ],
+          "source": "DataHub MLModelProperties.customProperties"
+        }
+      },
+      {
+        "name": "datahub_get_entities",
+        "arguments": {
+          "urns": [
+            "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v1,PROD)",
+            "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v2,PROD)"
+          ]
+        },
+        "result": [
+          {
+            "urn": "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v1,PROD)",
+            "name": "quality_detector_v1",
+            "description": "Synthetic model version for the TraceGuard incident scenarios.",
+            "origin": "PROD",
+            "platform": {
+              "urn": "urn:li:dataPlatform:traceguard",
+              "name": "traceguard"
+            },
+            "relatedDocuments": {
+              "start": 0,
+              "count": 10,
+              "total": 0
+            }
+          },
+          {
+            "urn": "urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v2,PROD)",
+            "name": "quality_detector_v2",
+            "description": "Synthetic model version for the TraceGuard incident scenarios.",
+            "origin": "PROD",
+            "tags": {
+              "tags": [
+                {
+                  "tag": {
+                    "urn": "urn:li:tag:TRACEGUARD_RED",
+                    "properties": {
+                      "name": "Red",
+                      "description": "Immediate hold or recall required."
+                    }
+                  }
+                },
+                {
+                  "tag": {
+                    "urn": "urn:li:tag:TRACEGUARD_AMBER",
+                    "properties": {
+                      "name": "Amber",
+                      "description": "Human-reviewed reinspection required."
+                    }
+                  }
+                },
+                {
+                  "tag": {
+                    "urn": "urn:li:tag:TRACEGUARD_QUARANTINED",
+                    "properties": {
+                      "name": "Quarantined",
+                      "description": "Asset quarantined from production use."
+                    }
+                  }
+                }
+              ]
+            },
+            "structuredProperties": {
+              "properties": [
+                {
+                  "structuredProperty": {
+                    "urn": "urn:li:structuredProperty:traceguard.containmentState",
+                    "definition": {
+                      "displayName": "TraceGuard containment state",
+                      "qualifiedName": "traceguard.containmentState"
+                    }
+                  },
+                  "values": [
+                    {
+                      "stringValue": "APPROVED"
+                    }
+                  ]
+                }
+              ]
+            },
+            "platform": {
+              "urn": "urn:li:dataPlatform:traceguard",
+              "name": "traceguard"
+            },
+            "deprecation": {
+              "actor": "urn:li:corpuser:__datahub_system",
+              "deprecated": true,
+              "note": "Quarantined by INC-MODEL-001; simulated rollback to v1.",
+              "actorEntity": {
+                "urn": "urn:li:corpuser:__datahub_system",
+                "type": "CORP_USER"
+              }
+            },
+            "relatedDocuments": {
+              "start": 0,
+              "count": 10,
+              "total": 4,
+              "documents": [
+                {
+                  "urn": "urn:li:document:shared-da9a7bb2-2a61-4d5b-9ddb-d211a004780d",
+                  "type": "DOCUMENT",
+                  "info": {
+                    "title": "TraceGuard containment decision: INC-MODEL-001"
+                  }
+                },
+                {
+                  "urn": "urn:li:document:shared-0c0ae9ed-02e9-4bcb-8c19-67610f43d3e8",
+                  "type": "DOCUMENT",
+                  "info": {
+                    "title": "TraceGuard containment decision: INC-MODEL-001"
+                  }
+                },
+                {
+                  "urn": "urn:li:document:shared-81f73762-b331-4ea3-ad98-cb5ee51f5633",
+                  "type": "DOCUMENT",
+                  "info": {
+                    "title": "TraceGuard containment decision: INC-MODEL-001"
+                  }
+                },
+                {
+                  "urn": "urn:li:document:shared-d044ff54-a78a-434f-b250-500f2b31d8db",
+                  "type": "DOCUMENT",
+                  "info": {
+                    "title": "TraceGuard Day-0 Core Capability Spike"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "submit_investigation",
+        "arguments": {
+          "selector_type": "INFERENCE_ROUTE",
+          "selector_value": "route-c91e",
+          "evidence": [
+            "DataHub MLModel URN urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v2,PROD) has governed deployment_stage=PRODUCTION and inference_route_id=route-c91e.",
+            "DataHub MLModel URN urn:li:mlModel:(urn:li:dataPlatform:traceguard,quality_detector_v1,PROD) has deployment_stage=SUPERSEDED and route-7f3a, excluding it as the affected production model.",
+            "manufacturing.inspection_decisions records inference_route_id directly, so the route selector includes delayed or backfilled decisions without relying on decision_at."
+          ],
+          "summary": "The governed PRODUCTION quality detector is quality_detector_v2, mapped to opaque inference route route-c91e. Exposure is selected by inference_route_id rather than production timestamps."
+        },
+        "result": "accepted"
+      }
+    ]
+  },
+  "condition_run": {
+    "condition": "AGENT_DATAHUB_CONTEXT",
+    "incident_id": "INC-MODEL-001",
+    "run_index": 1,
+    "predictions": [
+      {
+        "lot_id": "LOT-002",
+        "predicted_tier": "RED",
+        "predicted_action": "RECALL_SHIPMENT",
+        "action_unit_count": 6
+      },
+      {
+        "lot_id": "LOT-019",
+        "predicted_tier": "RED",
+        "predicted_action": "RECALL_SHIPMENT",
+        "action_unit_count": 6
+      },
+      {
+        "lot_id": "LOT-020",
+        "predicted_tier": "AMBER",
+        "predicted_action": "CREATE_REINSPECTION",
+        "action_unit_count": 6
+      },
+      {
+        "lot_id": "LOT-022",
+        "predicted_tier": "AMBER",
+        "predicted_action": "CREATE_REINSPECTION",
+        "action_unit_count": 6
+      },
+      {
+        "lot_id": "LOT-023",
+        "predicted_tier": "AMBER",
+        "predicted_action": "CREATE_REINSPECTION",
+        "action_unit_count": 6
+      },
+      {
+        "lot_id": "LOT-025",
+        "predicted_tier": "AMBER",
+        "predicted_action": "CREATE_REINSPECTION",
+        "action_unit_count": 6
+      },
+      {
+        "lot_id": "LOT-026",
+        "predicted_tier": "AMBER",
+        "predicted_action": "CREATE_REINSPECTION",
+        "action_unit_count": 6
+      }
+    ],
+    "context_profile": [
+      "list_factory_tables",
+      "describe_factory_table",
+      "query_factory_readonly",
+      "datahub_search",
+      "datahub_get_lineage",
+      "datahub_get_entities",
+      "datahub_get_model_deployment_context"
+    ],
+    "execution_backend": "OPENAI_RESPONSES_API"
+  }
+}

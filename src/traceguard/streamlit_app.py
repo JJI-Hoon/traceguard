@@ -351,11 +351,17 @@ def _render_mes_receipt(receipt) -> None:
             f"<strong>{counts.get(action_type, 0)}</strong>"
             "<span>operations applied</span></div>"
         )
+    if receipt.model_rollback == "SIMULATED_V2_TO_V1":
+        rollback_value = "v2 &rarr; v1"
+        rollback_detail = "simulated safely"
+    else:
+        rollback_value = "N/A"
+        rollback_detail = "not part of this incident"
     cards.append(
         '<div class="tg-action-card rollback">'
         "<small>MODEL ROLLBACK</small>"
-        "<strong>v2 &rarr; v1</strong>"
-        "<span>simulated safely</span></div>"
+        f"<strong>{rollback_value}</strong>"
+        f"<span>{rollback_detail}</span></div>"
     )
     st.markdown(
         f"""

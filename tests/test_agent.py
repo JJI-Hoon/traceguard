@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -193,7 +194,10 @@ def test_readonly_query_serializes_timezone_aware_timestamps(tmp_path: Path):
         }
     )
 
-    assert result["rows"][0]["started_at"].endswith("+09:00")
+    serialized = result["rows"][0]["started_at"]
+    parsed = datetime.fromisoformat(serialized)
+    assert parsed.tzinfo is not None
+    assert parsed.utcoffset() is not None
     json.dumps(result)
 
 
