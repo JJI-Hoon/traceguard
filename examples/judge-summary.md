@@ -7,11 +7,11 @@ smallest safe physical containment plan.
 
 | Scenario | Lineage-exposed | Action scope | Cleared by evidence |
 |---|---:|---:|---:|
-| Camera lighting drift | 12 LOTs / 47 units | 7 LOTs / 28 units | 5 LOTs / 19 units |
-| Wrong production model | 15 LOTs / 77 units | 7 LOTs / 42 units | 8 LOTs / 35 units |
+| Camera lighting drift | 12 LOTs / 47 cells | 7 LOTs / 28 cells | 5 LOTs / 19 cells |
+| Wrong production model | 15 LOTs / 77 cells | 7 LOTs / 42 cells | 8 LOTs / 35 cells |
 
 The camera scenario tests sensor-path precision. The model scenario tests version-path recall and
-contains `LOT-002`, a delivered six-unit LOT whose decision was delayed and backfilled after its
+contains `LOT-002`, a delivered six-cell LOT whose decision was delayed and backfilled after its
 production time. A timestamp filter misses it.
 
 ## Why DataHub changes the answer
