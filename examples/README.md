@@ -2,8 +2,8 @@
 
 ## 60-second review
 
-1. Open [`containment-plan-camera.json`](containment-plan-camera.json): 12 exposed LOTs / 47 units
-   become 7 action LOTs / 28 units; five exposed LOTs are cleared by evidence.
+1. Open [`containment-plan-camera.json`](containment-plan-camera.json): 12 exposed LOTs / 47 cells
+   become 7 action LOTs / 28 cells; five exposed LOTs are cleared by evidence.
 2. Open [`containment-plan-model.json`](containment-plan-model.json): `LOT-002` is RED and already
    delivered even though its production time is outside the incident window.
 3. Open [`time-only-baseline.json`](time-only-baseline.json): timestamp triage has six model-scenario
@@ -28,7 +28,7 @@ For an answer-first evidence map, see [`judge-summary.md`](judge-summary.md).
 
 ## Evidence policy
 
-This directory will contain deterministic, judge-readable outputs:
+This directory contains deterministic, judge-readable outputs:
 
 - complete agent execution traces;
 - containment plans and approval records;
@@ -49,7 +49,7 @@ Current verified artifacts:
 - `governed-writeback-live.json`: live synthetic Core receipt for the approved eight-operation
   DataHub write-back surface. The created Decision document was read back from Core before the
   receipt was published. It contains no credentials or production data.
-- `containment-plan-camera.json`: 12 exposed LOTs / 47 units narrowed to 7 LOTs / 28 units.
+- `containment-plan-camera.json`: 12 exposed LOTs / 47 cells narrowed to 7 LOTs / 28 cells.
 - `containment-plan-model.json`: includes the backfilled `LOT-002` outside the production window.
 - `time-only-baseline.json`: deterministic third condition with false positives and a model-scenario
   false negative.

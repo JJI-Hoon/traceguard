@@ -3,6 +3,10 @@
 [![CI](https://github.com/JJI-Hoon/traceguard/actions/workflows/ci.yml/badge.svg)](https://github.com/JJI-Hoon/traceguard/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
+[Devpost submission](https://devpost.com/software/traceguard-governed-ai-quality-containment) ·
+[2:57 demo video](https://www.youtube.com/watch?v=t9rGMqhOgcU) ·
+[Judge evidence](examples/judge-summary.md)
+
 ![TraceGuard digital-to-physical containment graph](assets/devpost-thumbnail.png)
 
 **Turn a failed AI decision into the exact governed real-world action it requires.**
@@ -213,7 +217,8 @@ gate strong comparative wording only; they never remove rows.
 - [Containment plans](examples/README.md): deterministic camera and model plans, fixture truth,
   and the evidence publication policy.
 - [DataHub Core issue evidence](https://github.com/datahub-project/datahub/issues/18607#issuecomment-5127283474)
-  and the [Windows CP949 quickstart fix](https://github.com/datahub-project/datahub/pull/18758).
+  and an [open, unmerged upstream PR with regression coverage for the Windows CP949 quickstart
+  UTF-8 fix](https://github.com/datahub-project/datahub/pull/18758).
 
 ## Tests
 
